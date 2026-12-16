@@ -18,7 +18,8 @@ quem cuida de longe e avisa antes.
 
 ## Acessos de teste
 
-Há um vendedor e um administrador. **E-mails e senhas foram enviados na entrega**, não estão aqui.
+Há um vendedor (`vendedor@example.com`) e um administrador (`admin@example.com`). Os e-mails são públicos;
+**só as senhas são enviadas na entrega**.
 
 > O administrador de teste altera de verdade os preços, os planos e os acessos do app publicado. Para
 > voltar tudo ao original, veja [Restaurar os dados originais](#restaurar-os-dados-originais).

@@ -199,14 +199,7 @@ passaram por essa verificação.
 
 ## 8. Identidade do Git
 
-```text
-$ git config user.email
-gmoreira2610@gmail.com
-$ git config user.name
-guilhermefrauches
-```
-
-Nada foi alterado.
+Identidade do Git conferida; omitida aqui.
 
 ## 9. Anexo: código
 
