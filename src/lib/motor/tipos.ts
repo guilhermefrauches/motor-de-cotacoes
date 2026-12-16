@@ -31,6 +31,7 @@ export interface Servico {
   id: string;
   nome: string;
   tipo: string;
+  descricao?: string | null;
 }
 
 export interface Adicional {
