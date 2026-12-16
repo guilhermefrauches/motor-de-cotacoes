@@ -7,6 +7,7 @@ import { salvarNegociacao, type RespostaAoSalvar } from "@/app/(app)/negociacoes
 import { ajuda, Campo } from "@/components/formulario/campo";
 import { CampoBusca, type Opcao } from "@/components/formulario/campo-busca";
 import { CampoDinheiro } from "@/components/formulario/campo-dinheiro";
+import { Secao } from "@/components/formulario/secao";
 import { useAvisoAoSair } from "@/components/formulario/use-aviso-ao-sair";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -217,17 +218,6 @@ function Formulario({ negociacao, opcoes, anoAtual, baseId, escolheBase }: Props
         {salvando ? "Salvando" : negociacao ? "Salvar" : "Salvar e cotar"}
       </Button>
     </form>
-  );
-}
-
-function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="rounded-xl border bg-card p-4 pt-3 sm:p-6 sm:pt-4">
-      <legend className="float-left mb-4 w-full font-heading text-lg font-semibold text-noite">
-        {titulo}
-      </legend>
-      <div className="clear-both grid gap-4 sm:grid-cols-2">{children}</div>
-    </fieldset>
   );
 }
 

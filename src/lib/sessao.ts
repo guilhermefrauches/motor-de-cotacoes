@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { clienteDoUsuario } from "./supabase/servidor";
 
@@ -42,5 +42,15 @@ export const lerUsuario = cache(async (): Promise<Usuario | null> => {
 export async function exigirUsuario(): Promise<Usuario> {
   const usuario = await lerUsuario();
   if (!usuario?.ativo) redirect("/entrar");
+  return usuario;
+}
+
+/**
+ * Para cada página e cada ação da Configuração. O vendedor recebe "não encontrada". O RLS
+ * confere de novo no banco.
+ */
+export async function exigirAdmin(): Promise<Usuario> {
+  const usuario = await exigirUsuario();
+  if (usuario.papel !== "admin") notFound();
   return usuario;
 }

@@ -162,3 +162,14 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
   meio da leitura poderia misturar preços antigos e novos em uma cotação que não muda mais.
 - **Gerar cotação também recusa se um serviço ou adicional mudou** com a tela aberta, e não só o preço.
   A proposta nunca sai diferente do que o vendedor viu.
+
+## Configuração
+
+- **Três barreiras para cada tela e cada ação:** o servidor confere o admin, a gravação usa a sessão da
+  própria pessoa e o RLS confere no banco. O item escondido do menu é só conveniência.
+- **O vendedor recebe "não encontrada"**, e não "sem permissão".
+- **Cada cadastro salva inteiro ou não salva**, por uma função no banco.
+- **Mover um estado de regional é uma gravação só.** A tela diz de onde ele sai antes de salvar.
+- **Item em uso não oferece o botão de excluir.** A tela diz quem usa.
+- **Dois cadastros do mesmo tipo não podem ter o mesmo nome**, sem diferença de acento ou maiúscula.
+- **Categorias e listas de veículos continuam só importadas**, como o playbook permite.

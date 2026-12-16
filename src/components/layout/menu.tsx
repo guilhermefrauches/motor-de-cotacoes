@@ -7,6 +7,7 @@ import {
   FileText,
   Handshake,
   type LucideIcon,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,6 +32,13 @@ const ITENS: Item[] = [
   { href: "/funil", nome: "Funil", Icone: ChartNoAxesColumn },
   { href: "/negociacoes", nome: "Negociações", Icone: Handshake, secundario: true },
   { href: "/cotacoes", nome: "Cotações", Icone: FileText },
+  {
+    href: "/configuracao",
+    nome: "Configuração",
+    Icone: Settings,
+    soAdmin: true,
+    secundario: true,
+  },
 ];
 const CABEM_NA_BARRA = 4;
 

@@ -1,0 +1,141 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
+import type { z } from "zod";
+import {
+  conferir,
+  type DadosDaBase,
+  type DadosDaRegional,
+  type DadosDoServico,
+  type Erros,
+  esquemaBase,
+  esquemaRegional,
+  esquemaServico,
+} from "@/lib/configuracao/regras";
+import { normalizar } from "@/lib/motor/normalizar";
+import { exigirAdmin } from "@/lib/sessao";
+import { clienteDoUsuario } from "@/lib/supabase/servidor";
+
+/**
+ * Tudo aqui confere o admin antes de qualquer coisa, porque uma ação pode ser chamada sem passar
+ * pela tela. As gravações usam a sessão da pessoa, então o RLS confere de novo no banco.
+ */
+
+export interface RespostaDaConfiguracao {
+  erro: string;
+  campos?: Erros;
+}
+
+const CONFIRA = "Confira os campos destacados.";
+const TENTE_DE_NOVO = "Não foi possível salvar agora. Nada foi alterado, tente de novo.";
+const MENSAGENS: Record<string, string> = {
+  "42501": "Só o administrador altera a configuração.",
+  P0002: "Este cadastro foi excluído por outra pessoa. Volte para a lista.",
+  "23503": "Algo escolhido aqui foi excluído por outra pessoa. Recarregue a página.",
+};
+
+type Cadastro = "regionais" | "bases" | "servicos";
+type Falha = { code?: string; message: string } | null;
+
+/** Confere, grava e volta para a lista. `gravar` recebe o id definitivo, novo ou não. */
+async function salvar<T extends { nome: string }>(
+  cadastro: Cadastro,
+  id: string | null,
+  esquema: z.ZodType<T>,
+  recebido: unknown,
+  gravar: (
+    supabase: Awaited<ReturnType<typeof clienteDoUsuario>>,
+    linha: T & { id: string; nova: boolean },
+  ) => PromiseLike<{ error: Falha }>,
+): Promise<RespostaDaConfiguracao> {
+  await exigirAdmin();
+  const { dados, erros } = conferir(esquema, recebido);
+  if (!dados) return { erro: CONFIRA, campos: erros };
+
+  const supabase = await clienteDoUsuario();
+  const { data: existentes, error: falhaAoLer } = await supabase.from(cadastro).select("id, nome");
+  if (falhaAoLer) return { erro: TENTE_DE_NOVO };
+  const igual = normalizar(dados.nome);
+  if (existentes.some((e) => e.id !== id && normalizar(e.nome) === igual)) {
+    return { erro: CONFIRA, campos: { nome: "Já existe um cadastro com esse nome" } };
+  }
+
+  const { error } = await gravar(supabase, {
+    ...dados,
+    id: id ?? criarId(dados.nome),
+    nova: id === null,
+  });
+  if (error) {
+    console.error(`Falha ao salvar em ${cadastro}:`, error.code, error.message);
+    return { erro: MENSAGENS[error.code ?? ""] ?? TENTE_DE_NOVO };
+  }
+  concluir(cadastro, "salvo");
+}
+
+/** Legível no banco e sem repetir: "centro-oeste-3fa9c1". */
+function criarId(nome: string): string {
+  const legivel = nome
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+    .slice(0, 40);
+  return `${legivel || "item"}-${randomBytes(3).toString("hex")}`;
+}
+
+function concluir(cadastro: string, feito: "salvo" | "excluido"): never {
+  // Nenhuma tela guardada no navegador pode continuar com a configuração antiga.
+  revalidatePath("/", "layout");
+  redirect(`/configuracao/${cadastro}?feito=${feito}`, RedirectType.replace);
+}
+
+export async function salvarRegional(id: string | null, dados: DadosDaRegional) {
+  return salvar("regionais", id, esquemaRegional, dados, (supabase, p) =>
+    supabase.rpc("salvar_regional", { p }),
+  );
+}
+
+export async function salvarBase(id: string | null, dados: DadosDaBase) {
+  return salvar("bases", id, esquemaBase, dados, (supabase, p) =>
+    supabase.rpc("salvar_base", { p }),
+  );
+}
+
+export async function salvarServico(id: string | null, dados: DadosDoServico) {
+  return salvar("servicos", id, esquemaServico, dados, async (supabase, { nova, ...linha }) => {
+    if (nova) return supabase.from("servicos").insert(linha);
+    const { data, error } = await supabase
+      .from("servicos")
+      .update(linha)
+      .eq("id", linha.id)
+      .select("id");
+    return { error: error ?? (data.length === 0 ? { code: "P0002", message: "não existe" } : null) };
+  });
+}
+
+const EXCLUIVEIS: Cadastro[] = ["regionais", "bases", "servicos"];
+
+/** As chaves estrangeiras do banco impedem apagar o que está em uso. */
+export async function excluirCadastro(
+  cadastro: Cadastro,
+  id: string,
+): Promise<RespostaDaConfiguracao> {
+  await exigirAdmin();
+  if (!EXCLUIVEIS.includes(cadastro)) return { erro: "Este cadastro não pode ser excluído." };
+
+  const supabase = await clienteDoUsuario();
+  const { error } = await supabase.from(cadastro).delete().eq("id", String(id));
+  if (error) {
+    console.error(`Falha ao excluir de ${cadastro}:`, error.code, error.message);
+    return {
+      erro:
+        error.code === "23503"
+          ? "Está em uso e não pode ser excluído. Tire dos lugares que usam antes."
+          : "Não foi possível excluir agora. Tente de novo.",
+    };
+  }
+  concluir(cadastro, "excluido");
+}
