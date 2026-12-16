@@ -13,7 +13,12 @@ executar(async () => {
     {
       email: exigir("SEED_ADMIN_EMAIL"),
       senha: exigir("SEED_ADMIN_SENHA"),
-      perfil: { nome: "Admin de teste", papel: "admin", base_id: null, whatsapp: null },
+      perfil: {
+        nome: "Admin de teste",
+        papel: "admin",
+        base_id: null,
+        whatsapp: process.env.SEED_ADMIN_WHATSAPP?.trim() || null,
+      },
     },
     {
       email: exigir("SEED_VENDEDOR_EMAIL"),
@@ -47,7 +52,8 @@ executar(async () => {
       await banco.query(
         `insert into public.perfis (id, nome, papel, base_id, whatsapp)
          values ($1, $2, $3, $4, $5)
-         on conflict (id) do nothing`,
+         on conflict (id) do update
+           set whatsapp = coalesce(excluded.whatsapp, perfis.whatsapp)`,
         [id, perfil.nome, perfil.papel, perfil.base_id, perfil.whatsapp],
       );
       console.log(`Usuário de teste pronto: ${perfil.papel}`);
