@@ -6,7 +6,7 @@ import {
   conferirEscolhas,
   type Escolhas,
   montarEntrada,
-  resumirTotais,
+  resumirResultado,
 } from "@/lib/cotacao/escolhas";
 import { montarRetrato } from "@/lib/cotacao/retrato";
 import { lerCotacao } from "@/lib/cotacoes";
@@ -25,12 +25,12 @@ export interface RespostaAoGerar {
 
 /**
  * Refaz a conta do zero, com o veículo e os preços do banco, e grava o retrato (R26).
- * Do navegador só valem as escolhas do vendedor; `totais` serve para comparar.
+ * Do navegador só valem as escolhas do vendedor; `resumo` serve para comparar.
  */
 export async function gerarCotacao(
   negociacaoId: string,
   escolhasDaTela: Escolhas,
-  totais: string,
+  resumo: string,
 ): Promise<RespostaAoGerar> {
   const usuario = await exigirUsuario();
   const negociacao = await lerNegociacao(String(negociacaoId));
@@ -45,7 +45,7 @@ export async function gerarCotacao(
     detalhado: true,
   });
 
-  if (resumirTotais(resultado) !== totais) {
+  if (resumirResultado(resultado) !== resumo) {
     return {
       erro: "Os preços ou os dados do veículo foram atualizados. Confira os valores e gere de novo.",
       atualizar: true,

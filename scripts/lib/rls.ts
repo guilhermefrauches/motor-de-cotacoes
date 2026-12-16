@@ -114,6 +114,29 @@ export async function verificarRls(banco: Banco): Promise<Celula[]> {
       ]);
     }
 
+    // Funções que gravam a configuração
+    for (const [quem, espera] of [
+      ["anônimo", "bloqueia"],
+      ["vendedor A", "bloqueia"],
+      ["vendedor B", "bloqueia"],
+      ["desativado", "bloqueia"],
+      ["admin", "passa"],
+    ] as const) {
+      await conferir(
+        "Salvar configuração",
+        quem,
+        espera === "passa" ? "salva" : "nada",
+        Object.entries(PAYLOADS).map(([funcao, payload]): Tentativa => [
+          espera,
+          funcao,
+          `select public.${funcao}('${JSON.stringify(payload)}'::jsonb)`,
+        ]),
+      );
+    }
+    await conferir("Catálogo de uma vez", "anônimo", "nada", [
+      ["bloqueia", "ler_catalogo", "select public.ler_catalogo('FIAT')"],
+    ]);
+
     // Perfis
     const lerPerfil = (quem: Usuario) =>
       `select id from public.perfis where id = '${c.ids[quem]}'`;
@@ -139,6 +162,19 @@ export async function verificarRls(banco: Banco): Promise<Celula[]> {
       ["passa", "ler o do vendedor A", lerPerfil("vendedor A")],
       ["passa", "editar o do vendedor A", promover("vendedor A")],
       ["passa", "criar perfil", criarPerfil],
+      [
+        "bloqueia",
+        "apagar perfil",
+        `delete from public.perfis where id = '${c.ids["vendedor A"]}'`,
+      ],
+    ]);
+    await conferir("Perfis", "dono", "sempre sobra um admin ativo", [
+      ["bloqueia", "desativar todos", "update public.perfis set ativo = false"],
+      [
+        "bloqueia",
+        "rebaixar todos",
+        `update public.perfis set papel = 'vendedor', base_id = '${c.base}'`,
+      ],
     ]);
 
     // Negociações
@@ -148,7 +184,7 @@ export async function verificarRls(banco: Banco): Promise<Celula[]> {
        values ('${c.ids[dono]}', '${base}', 'Teste', '11999999999', 'carro', 'X', 'Y', 1)`;
     const lerNeg = (id: string) => `select id from public.negociacoes where id = '${id}'`;
     const moverNeg = (id: string) =>
-      `update public.negociacoes set etapa = 'perdida' where id = '${id}'`;
+      `update public.negociacoes set etapa = 'perdida', motivo_perda = 'preco' where id = '${id}'`;
     const minhaEAlheia = (quem: "vendedor A" | "vendedor B") =>
       quem === "vendedor A" ? [c.A, c.B] : [c.B, c.A];
 
@@ -262,6 +298,38 @@ export async function verificarRls(banco: Banco): Promise<Celula[]> {
   }
   return celulas;
 }
+
+/** Conteúdo válido para cada função, para que uma recusa só possa vir do acesso. */
+const PAYLOADS = {
+  salvar_regional: { id: "rls-teste", nova: true, nome: "X", ufs: [] },
+  salvar_base: { id: "rls-teste", nova: true, nome: "X", publico: "interno", regionais: [] },
+  salvar_adicional: {
+    id: "rls-teste",
+    nova: true,
+    nome: "X",
+    preco_centavos: 1,
+    conflita_com: [],
+    aplicar_nos_planos: true,
+  },
+  salvar_plano: {
+    id: "rls-teste",
+    nova: true,
+    nome: "X",
+    descricao: "",
+    tipo_veiculo: "carro",
+    ordem: 9,
+    regionais: [],
+  },
+  // Sem regional: passa do acesso e para na restrição da tabela (23xxx).
+  salvar_tabela_preco: {
+    id: "rls-teste",
+    nova: true,
+    nome: "X",
+    vigente_de: "2030-01-01",
+    adesao_padrao_centavos: 0,
+    faixas: [],
+  },
+};
 
 const PARES = [
   ["vendedor A", "vendedor B"],

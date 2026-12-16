@@ -5,7 +5,7 @@ import {
   conferirEscolhas,
   type Escolhas,
   montarEntrada,
-  resumirTotais,
+  resumirResultado,
   SEM_ESCOLHAS,
 } from "@/lib/cotacao/escolhas";
 import { explicar } from "@/lib/cotacao/explicar";
@@ -198,7 +198,7 @@ describe("retrato (R26)", () => {
 
   it("o resumo muda com qualquer valor diferente", () => {
     const resumo = (extra: Partial<Escolhas>) =>
-      resumirTotais(calcular(negociacao, { ...escolhas, ...extra }));
+      resumirResultado(calcular(negociacao, { ...escolhas, ...extra }));
     const original = resumo({});
     expect(resumo({})).toBe(original);
     for (const extra of [
@@ -209,6 +209,28 @@ describe("retrato (R26)", () => {
     ]) {
       expect(resumo(extra)).not.toBe(original);
     }
+  });
+
+  it("o resumo muda quando sai um serviço ou muda um adicional, mesmo com o total igual", () => {
+    const resumo = (mexer: (c: typeof catalogo) => void) => {
+      const outro = structuredClone(catalogo);
+      mexer(outro);
+      const entrada = montarEntrada(negociacao, "2026-12-15", escolhas);
+      return resumirResultado(cotar(entrada, outro, { detalhado: true }));
+    };
+    const original = resumo(() => {});
+    const composicoes = (c: typeof catalogo) =>
+      c.planos.flatMap((p) => Object.values(p.composicao).filter((x) => !!x));
+    expect(resumo((c) => composicoes(c).forEach((x) => x.servicos.pop()))).not.toBe(original);
+    expect(
+      resumo((c) =>
+        composicoes(c).forEach((x) =>
+          x.adicionais
+            .filter((a) => !escolhas.adicionais.principal.includes(a.adicional))
+            .forEach((a) => a.preco_centavos++),
+        ),
+      ),
+    ).not.toBe(original);
   });
 
   it("recusa escolhas fora do formato", () => {

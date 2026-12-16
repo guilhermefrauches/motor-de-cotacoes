@@ -12,7 +12,7 @@ import {
   alternarAdicional,
   type Escolhas,
   montarEntrada,
-  resumirTotais,
+  resumirResultado,
   SEM_ESCOLHAS,
 } from "@/lib/cotacao/escolhas";
 import { explicar, type Explicacao } from "@/lib/cotacao/explicar";
@@ -65,7 +65,7 @@ function Conteudo({ negociacao, catalogo, data }: Props) {
     setFalha(null);
     iniciar(async () => {
       try {
-        const resposta = await gerarCotacao(negociacao.id, finais, resumirTotais(resultado));
+        const resposta = await gerarCotacao(negociacao.id, finais, resumirResultado(resultado));
         setFalha(resposta);
         if (resposta.atualizar) refresh();
       } catch (erro) {

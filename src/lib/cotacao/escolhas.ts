@@ -52,10 +52,11 @@ export function alternarAdicional(
 }
 
 /**
- * Resumo do que está na tela. O servidor refaz a conta e compara os dois: se um preço mudou
- * nesse meio-tempo, nada é gravado. Serve só para comparar, nenhum valor daqui é usado.
+ * Resumo do que está na tela. O servidor refaz a conta e compara os dois: se um preço, um serviço
+ * ou um adicional mudou nesse meio-tempo, nada é gravado, para a proposta não sair diferente do
+ * que o vendedor viu. Serve só para comparar, nenhum valor daqui é usado.
  */
-export function resumirTotais(r: ResultadoDetalhado): string {
+export function resumirResultado(r: ResultadoDetalhado): string {
   if (r.status === "erro") return r.codigo;
   if (r.status === "fora_da_tabela") return [r.motivo, r.teto_centavos, r.cobre_desde].join(":");
   return [
@@ -65,6 +66,10 @@ export function resumirTotais(r: ResultadoDetalhado): string {
       p.selecionado,
       p.mensalidade_final_centavos,
       p.adesao_final_centavos,
+      p.nome,
+      p.descricao,
+      ...p.servicos,
+      ...p.adicionais.flatMap((a) => [a.nome, a.preco_centavos]),
     ]),
   ].join(":");
 }
