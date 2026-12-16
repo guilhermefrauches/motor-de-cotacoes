@@ -90,6 +90,18 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
   servidor, a cada página e a cada ação, e o banco confere de novo com RLS.
 - **As funções rodam em São Paulo (`gru1`)**, a mesma região do banco.
 
+### Negociação
+
+- **A busca na FIPE sai do navegador**, porque o limite de 500 chamadas por dia é por IP. O resultado fica
+  guardado por um dia, então repetir um veículo não gasta cota.
+- **Se a FIPE falhar, o formulário passa para o modo manual** sem perder o que já foi escolhido. Marca e
+  modelo têm sugestões das nossas listas, porque um nome escrito diferente viraria "sem plano".
+- **O ano é obrigatório.** Sem ele o motor não confere o ano mínimo (R9), e o vendedor prometeria um
+  plano que o veículo não tem.
+- **A placa é opcional**: carro novo ainda não tem.
+- **A base não muda depois de criada**, e a do vendedor é sempre a do perfil, conferida no servidor.
+- **Negociação de outro vendedor aparece como "não encontrada"**, para não confirmar que ela existe.
+
 ### Ícones
 
 - **Só `lucide-react`**, o padrão do shadcn/ui. O símbolo da marca é a única exceção, por ser logo.
