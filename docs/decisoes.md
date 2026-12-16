@@ -173,3 +173,16 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Item em uso não oferece o botão de excluir.** A tela diz quem usa.
 - **Dois cadastros do mesmo tipo não podem ter o mesmo nome**, sem diferença de acento ou maiúscula.
 - **Categorias e listas de veículos continuam só importadas**, como o playbook permite.
+
+### Tabelas de preço
+
+- **Dá para editar a tabela que está valendo**, com aviso. Para reajuste com data marcada, a tela sugere
+  duplicar para uma nova vigência.
+- **O limite entre duas faixas se mexe em um lugar só:** ao mudar o fim de uma, o início da seguinte
+  acompanha.
+- **Faixas sobrepostas impedem de salvar. Vão entre faixas e faixa sem mensalidade só avisam**, porque
+  as regras permitem.
+- **Duas pessoas na mesma tabela:** quem salva depois, com a tela antiga, é avisado e não apaga o
+  trabalho da outra.
+- **Tabela que já começou a valer não se exclui.** Encerra-se pela data final.
+- **A regional e a lista de veículos só se escolhem ao criar a tabela.**

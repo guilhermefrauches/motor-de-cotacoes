@@ -14,6 +14,8 @@ import {
   esquemaRegional,
   esquemaServico,
 } from "@/lib/configuracao/regras";
+import { type DadosDaTabela, esquemaTabela } from "@/lib/configuracao/tabela";
+import { hojeEmSaoPaulo } from "@/lib/formato";
 import { normalizar } from "@/lib/motor/normalizar";
 import { exigirAdmin } from "@/lib/sessao";
 import { clienteDoUsuario } from "@/lib/supabase/servidor";
@@ -33,10 +35,20 @@ const TENTE_DE_NOVO = "Não foi possível salvar agora. Nada foi alterado, tente
 const MENSAGENS: Record<string, string> = {
   "42501": "Só o administrador altera a configuração.",
   P0002: "Este cadastro foi excluído por outra pessoa. Volte para a lista.",
+  P0409:
+    "Outra pessoa salvou esta tabela depois que você abriu. Recarregue para ver como ficou e refaça a sua mudança.",
+  "23P01": "Há faixas que se sobrepõem. Confira os valores de início e fim.",
   "23503": "Algo escolhido aqui foi excluído por outra pessoa. Recarregue a página.",
 };
 
-type Cadastro = "regionais" | "bases" | "servicos";
+/** Endereço de cada cadastro e a tabela dele no banco. */
+const TABELAS = {
+  regionais: "regionais",
+  bases: "bases",
+  servicos: "servicos",
+  tabelas: "tabelas_preco",
+} as const;
+export type Cadastro = keyof typeof TABELAS;
 type Falha = { code?: string; message: string } | null;
 
 /** Confere, grava e volta para a lista. `gravar` recebe o id definitivo, novo ou não. */
@@ -55,7 +67,9 @@ async function salvar<T extends { nome: string }>(
   if (!dados) return { erro: CONFIRA, campos: erros };
 
   const supabase = await clienteDoUsuario();
-  const { data: existentes, error: falhaAoLer } = await supabase.from(cadastro).select("id, nome");
+  const { data: existentes, error: falhaAoLer } = await supabase
+    .from(TABELAS[cadastro])
+    .select("id, nome");
   if (falhaAoLer) return { erro: TENTE_DE_NOVO };
   const igual = normalizar(dados.nome);
   if (existentes.some((e) => e.id !== id && normalizar(e.nome) === igual)) {
@@ -69,6 +83,12 @@ async function salvar<T extends { nome: string }>(
   });
   if (error) {
     console.error(`Falha ao salvar em ${cadastro}:`, error.code, error.message);
+    if (cadastro === "tabelas" && error.code === "23505") {
+      return {
+        erro: CONFIRA,
+        campos: { vigente_de: "Esta regional já tem uma tabela que começa nesse dia" },
+      };
+    }
     return { erro: MENSAGENS[error.code ?? ""] ?? TENTE_DE_NOVO };
   }
   concluir(cadastro, "salvo");
@@ -116,18 +136,30 @@ export async function salvarServico(id: string | null, dados: DadosDoServico) {
   });
 }
 
-const EXCLUIVEIS: Cadastro[] = ["regionais", "bases", "servicos"];
+export async function salvarTabela(id: string | null, dados: DadosDaTabela) {
+  return salvar("tabelas", id, esquemaTabela, dados, (supabase, p) =>
+    supabase.rpc("salvar_tabela_preco", { p }),
+  );
+}
 
-/** As chaves estrangeiras do banco impedem apagar o que está em uso. */
+/**
+ * As chaves estrangeiras do banco impedem apagar o que está em uso. Tabela de preços que já
+ * começou a valer fica no histórico: encerra-se pela data final.
+ */
 export async function excluirCadastro(
   cadastro: Cadastro,
   id: string,
 ): Promise<RespostaDaConfiguracao> {
   await exigirAdmin();
-  if (!EXCLUIVEIS.includes(cadastro)) return { erro: "Este cadastro não pode ser excluído." };
+  if (!Object.hasOwn(TABELAS, cadastro)) return { erro: "Este cadastro não pode ser excluído." };
 
   const supabase = await clienteDoUsuario();
-  const { error } = await supabase.from(cadastro).delete().eq("id", String(id));
+  let exclusao = supabase.from(TABELAS[cadastro]).delete().eq("id", String(id));
+  if (cadastro === "tabelas") exclusao = exclusao.gt("vigente_de", hojeEmSaoPaulo());
+  const { data, error } = await exclusao.select("id");
+  if (!error && data.length === 0) {
+    return { erro: "Não foi excluído: já não existe, ou é uma tabela que já começou a valer." };
+  }
   if (error) {
     console.error(`Falha ao excluir de ${cadastro}:`, error.code, error.message);
     return {

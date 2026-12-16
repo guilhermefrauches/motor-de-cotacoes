@@ -2,7 +2,7 @@
 
 import { CircleAlert, LoaderCircle, Trash2 } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { excluirCadastro, type RespostaDaConfiguracao } from "@/app/(app)/configuracao/acoes";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,14 @@ export function Rodape({
   salvando: boolean;
   children?: React.ReactNode;
 }) {
+  const botoes = useRef<HTMLDivElement>(null);
+  // Quem toca em "Salvar" está no fim da tela: o campo com erro pode estar longe dali.
+  useEffect(() => {
+    if (!resposta?.campos) return;
+    const campo = botoes.current?.closest("form")?.querySelector<HTMLElement>("[aria-invalid=true]");
+    campo?.focus();
+  }, [resposta]);
+
   return (
     <>
       {resposta && (
@@ -34,7 +42,10 @@ export function Rodape({
           <AlertDescription>{resposta.erro}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        ref={botoes}
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
         <Button type="submit" size="lg" disabled={salvando}>
           {salvando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
           {salvando ? "Salvando" : "Salvar"}

@@ -3,6 +3,7 @@ import {
   LifeBuoy,
   type LucideIcon,
   MapPinned,
+  Table2,
 } from "lucide-react";
 
 /** Só entra aqui o que já funciona. */
@@ -24,5 +25,11 @@ export const SECOES: { href: string; nome: string; descricao: string; Icone: Luc
     nome: "Serviços",
     descricao: "O que os planos podem incluir",
     Icone: LifeBuoy,
+  },
+  {
+    href: "/configuracao/tabelas",
+    nome: "Tabelas de preço",
+    descricao: "Vigência, mensalidades, adesão e participação",
+    Icone: Table2,
   },
 ];
