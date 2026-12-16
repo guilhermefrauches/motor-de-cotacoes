@@ -1,26 +1,98 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* O tema é só claro: proposta é documento. A variante existe porque os componentes
+   do shadcn/ui a citam, mas nada aplica a classe .dark. */
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-noite: var(--noite);
+  --color-farol: var(--farol);
+  --color-farol-claro: var(--farol-claro);
+  --color-nevoa: var(--nevoa);
+  --color-sucesso: var(--sucesso);
+
+  --font-sans: var(--fonte-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--fonte-titulo), var(--fonte-texto), ui-sans-serif, sans-serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+
+  /* Marca Atalaia. Farol é só destaque, e texto sobre ele é sempre noite:
+     branco sobre âmbar não tem contraste para leitura. */
+  --noite: #14284b;
+  --farol: #f5a524;
+  --farol-claro: #fff4dc;
+  --nevoa: #eef2f7;
+  --sucesso: #1b7f4b;
+
+  --background: var(--nevoa);
+  --foreground: #1e2633;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--noite);
+  --primary-foreground: #ffffff;
+  --secondary: #dfe6f0;
+  --secondary-foreground: var(--noite);
+  --muted: #e6ebf3;
+  --muted-foreground: #55627a;
+  --accent: #e6ebf3;
+  --accent-foreground: var(--noite);
+  --destructive: #b42318;
+  --border: #d3dbe7;
+  --input: #7c89a0;
+  --ring: #3b62a8;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply font-sans;
+    /* Valores em colunas precisam alinhar. */
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Ícones: só lucide-react, traço 1.75 e cor do texto em volta. */
+  .lucide {
+    stroke-width: 1.75;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-balance;
+  }
 }

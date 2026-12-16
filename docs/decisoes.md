@@ -84,3 +84,13 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Proposta inexistente responde HTTP 200**, com a página "não encontrada" e `noindex`. O Next envia a
   casca da página antes de consultar o banco, então o código 404 não é mais possível. Buscadores não
   indexam a página.
+
+### Ícones
+
+- **Só `lucide-react`**, o padrão do shadcn/ui. O símbolo da marca é a única exceção, por ser logo.
+- **Nenhum emoji** na interface, na proposta ou nas mensagens do sistema.
+- **Traço 1.75**, definido uma vez em `globals.css`. Tamanho de 16 px no texto, 20 px em botões e menu e
+  24 px em destaques.
+- **A cor é a do texto em volta.** Âmbar só no plano escolhido e em destaques da marca.
+- **Botão só com ícone leva `aria-label`**; ícone decorativo leva `aria-hidden`.
+- **Com moderação:** menu, botões de ação, status e serviços da proposta.
