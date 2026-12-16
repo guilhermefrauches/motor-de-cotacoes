@@ -9,6 +9,7 @@ import {
   resumirTotais,
 } from "@/lib/cotacao/escolhas";
 import { montarRetrato } from "@/lib/cotacao/retrato";
+import { lerCotacao } from "@/lib/cotacoes";
 import { hojeEmSaoPaulo } from "@/lib/formato";
 import { cotar, MENSAGENS_ERRO } from "@/lib/motor";
 import { lerNegociacao } from "@/lib/negociacoes";
@@ -85,4 +86,23 @@ export async function gerarCotacao(
   }
 
   redirect(`/cotacoes/${gravada.cotacao_id}`);
+}
+
+/** Anota o envio e devolve quando foi, ou null se não deu para anotar. */
+export async function marcarEnviada(cotacaoId: string): Promise<string | null> {
+  await exigirUsuario();
+  // A leitura sob RLS decide se a pessoa pode; a gravação usa a chave de serviço.
+  const cotacao = await lerCotacao(String(cotacaoId));
+  if (!cotacao) return null;
+
+  const enviada_em = new Date().toISOString();
+  const { error } = await clienteDeServico()
+    .from("propostas")
+    .update({ enviada_em })
+    .eq("cotacao_id", cotacao.id);
+  if (error) {
+    console.error("Falha ao marcar a proposta como enviada:", error.code, error.message);
+    return null;
+  }
+  return enviada_em;
 }

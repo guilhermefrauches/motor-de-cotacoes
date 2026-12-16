@@ -90,6 +90,19 @@
   .lucide {
     stroke-width: 1.75;
   }
+  /* A proposta impressa mantém as cores da marca. */
+  @media print {
+    html {
+      print-color-adjust: exact;
+      font-size: 11.5px;
+    }
+    body {
+      background: #ffffff;
+    }
+    @page {
+      margin: 12mm;
+    }
+  }
   h1,
   h2,
   h3 {

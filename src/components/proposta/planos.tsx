@@ -14,7 +14,7 @@ export function PlanosDoRetrato({ planos }: { planos: PlanoNoRetrato[] }) {
       )}
     >
       {ordenados.map((p) => (
-        <Plano key={p.id} plano={p} etiqueta={planos.length > 1} />
+        <Plano key={p.nome} plano={p} etiqueta={planos.length > 1} />
       ))}
     </div>
   );
@@ -27,11 +27,11 @@ function Plano({ plano: p, etiqueta }: { plano: PlanoNoRetrato; etiqueta: boolea
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-xl border bg-card",
+        "overflow-hidden rounded-xl border bg-card print:text-sm",
         p.escolhido && "border-farol ring-2 ring-farol",
       )}
     >
-      <div className={cn("p-5", p.escolhido && "bg-farol-claro")}>
+      <div className={cn("p-5 print:p-3", p.escolhido && "bg-farol-claro")}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-xl font-semibold text-noite">{p.nome}</h3>
@@ -44,7 +44,7 @@ function Plano({ plano: p, etiqueta }: { plano: PlanoNoRetrato; etiqueta: boolea
             </span>
           )}
         </div>
-        <p className="mt-4">
+        <p className="mt-4 print:mt-2">
           <span className="font-heading text-3xl font-semibold text-noite">
             {formatarDinheiro(p.mensalidade_final_centavos)}
           </span>
@@ -65,13 +65,13 @@ function Plano({ plano: p, etiqueta }: { plano: PlanoNoRetrato; etiqueta: boolea
           )}
         </p>
       </div>
-      <div className="grid gap-4 border-t p-5">
+      <div className="grid gap-4 border-t p-5 print:gap-2 print:p-3">
         {contratados.length > 0 && (
           <div>
             <h4 className="font-semibold">Adicionais já somados na mensalidade</h4>
-            <ul className="mt-2 grid gap-1.5">
+            <ul className="mt-2 grid gap-1.5 print:mt-1 print:gap-0.5">
               {contratados.map((a) => (
-                <li key={a.adicional} className="flex items-start gap-2">
+                <li key={a.nome} className="flex items-start gap-2">
                   <Plus aria-hidden="true" className="mt-1 size-4 shrink-0" />
                   <span className="flex-1">{a.nome}</span>
                   <span className="text-muted-foreground">
@@ -84,9 +84,9 @@ function Plano({ plano: p, etiqueta }: { plano: PlanoNoRetrato; etiqueta: boolea
         )}
         <div>
           <h4 className="font-semibold">O que está incluído</h4>
-          <ul className="mt-2 grid gap-1.5">
+          <ul className="mt-2 grid gap-1.5 print:mt-1 print:gap-0.5">
             {p.servicos.map((s) => (
-              <li key={s} className="flex items-start gap-2">
+              <li key={s} className="flex break-inside-avoid items-start gap-2">
                 <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-sucesso" />
                 <span className="min-w-0">{s}</span>
               </li>

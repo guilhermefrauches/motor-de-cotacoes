@@ -1,23 +1,29 @@
-import { CircleAlert, MapPinned } from "lucide-react";
+import { CircleAlert, FilePlus2, MapPinned } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EnviarProposta } from "@/components/cotacao/enviar-proposta";
 import { Validade } from "@/components/cotacao/lista";
 import { TextoDaParticipacao } from "@/components/cotacao/participacao";
 import { PlanosDoRetrato } from "@/components/proposta/planos";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { explicar } from "@/lib/cotacao/explicar";
 import type { Retrato } from "@/lib/cotacao/retrato";
-import { lerCotacao } from "@/lib/cotacoes";
+import { type Cotacao, lerCotacao } from "@/lib/cotacoes";
 import {
   formatarAno,
+  formatarData,
   formatarDataHora,
   formatarDinheiro,
   formatarPlaca,
   hojeEmSaoPaulo,
 } from "@/lib/formato";
+import { lerEnvio, vendedorSemWhatsApp } from "@/lib/propostas";
 import { exigirUsuario } from "@/lib/sessao";
+import { linkWhatsApp } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Cotação" };
 
@@ -53,8 +59,58 @@ async function Conteudo({ id }: { id: string }) {
         <Validade ate={r.valida_ate} hoje={hojeEmSaoPaulo()} />
       </div>
 
+      {r.status === "ok" && <AcoesDaProposta cotacao={cotacao} />}
       {r.status === "ok" ? <PlanosDoRetrato planos={r.planos} /> : <SemPreco retrato={r} />}
       <Detalhes retrato={r} criadaEm={cotacao.criada_em} />
+    </div>
+  );
+}
+
+async function AcoesDaProposta({ cotacao }: { cotacao: Cotacao }) {
+  const { retrato: r, negociacao_id } = cotacao;
+  if (!r.valida_ate) return null;
+
+  // Vencida, não faz sentido mandar de novo: o caminho é cotar outra vez.
+  if (r.valida_ate < hojeEmSaoPaulo()) {
+    return (
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5">
+        <p className="flex-1">Esta proposta venceu. Gere outra, com os preços de hoje.</p>
+        <Button asChild>
+          <Link href={`/negociacoes/${negociacao_id}`}>
+            <FilePlus2 aria-hidden="true" />
+            Cotar de novo
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const [envio, semWhatsApp, cabecalhos] = await Promise.all([
+    lerEnvio(cotacao.id),
+    vendedorSemWhatsApp(negociacao_id),
+    headers(),
+  ]);
+  if (!envio) return null;
+
+  const protocolo = cabecalhos.get("x-forwarded-proto") ?? "http";
+  const link = `${protocolo}://${cabecalhos.get("host")}/p/${envio.token}`;
+  const primeiroNome = r.cliente.nome.split(/\s+/)[0];
+  const mensagem = `Olá, ${primeiroNome}! Aqui está a sua proposta da Atalaia Proteção Veicular para o ${r.veiculo.marca} ${r.veiculo.modelo}: ${link}\n\nEla vale até ${formatarData(r.valida_ate)}. Qualquer dúvida, é só responder aqui.`;
+
+  return (
+    <div className="rounded-xl border bg-card p-5">
+      <EnviarProposta
+        cotacaoId={cotacao.id}
+        link={link}
+        whatsapp={linkWhatsApp(r.cliente.celular, mensagem)}
+        enviadaEm={envio.enviada_em}
+      />
+      {semWhatsApp && (
+        <p className="mt-3 flex items-start gap-2">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-noite" />
+          A proposta está sem o botão de WhatsApp, porque o perfil do vendedor não tem número.
+        </p>
+      )}
     </div>
   );
 }

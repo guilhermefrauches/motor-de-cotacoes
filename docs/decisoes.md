@@ -122,6 +122,20 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **O retrato guarda nomes e textos**, não só códigos. Renomear um plano não muda cotação antiga.
 - **A numeração pode pular.** A sequência do banco não volta atrás quando uma gravação falha.
 
+### Proposta pública
+
+- **A página monta um objeto novo só com o que o cliente pode ver.** Contato do cliente, base, tabela,
+  ids e adicionais não contratados ficam de fora, inclusive do código da página.
+- **O link tem 128 bits aleatórios** e não usa o número da cotação, que daria para adivinhar.
+- **Todos os planos aparecem**, com o escolhido em destaque.
+- **Proposta vencida continua abrindo**, com aviso no topo e botão para pedir outra. Na tela do vendedor,
+  o envio dá lugar a "Cotar de novo".
+- **O WhatsApp da proposta é o do vendedor da negociação**, lido na hora. Se ele trocar de número, os
+  links antigos continuam levando à pessoa certa.
+- **"Enviada" quer dizer que o WhatsApp foi aberto** com a mensagem pronta. Não há como saber se a
+  pessoa apertou enviar.
+- **O rodapé avisa que a marca é fictícia**, porque o link é público.
+
 ### Ícones
 
 - **Só `lucide-react`**, o padrão do shadcn/ui. O símbolo da marca é a única exceção, por ser logo.
