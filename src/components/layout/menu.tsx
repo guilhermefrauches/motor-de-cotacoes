@@ -1,6 +1,6 @@
 "use client";
 
-import { FilePlus2, Handshake, type LucideIcon } from "lucide-react";
+import { FilePlus2, FileText, Handshake, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const ITENS: { href: string; nome: string; Icone: LucideIcon }[] = [
   { href: "/negociacoes/nova", nome: "Nova negociação", Icone: FilePlus2 },
   { href: "/negociacoes", nome: "Negociações", Icone: Handshake },
+  { href: "/cotacoes", nome: "Cotações", Icone: FileText },
 ];
 
 /** Barra inferior no celular, coluna no computador. */

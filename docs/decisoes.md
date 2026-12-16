@@ -112,6 +112,16 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
   menor parecer vantagem.
 - **Os ajustes não ficam salvos antes de gerar.** A tela avisa ao sair.
 
+### Gerar a cotação
+
+- **O servidor refaz a conta com os dados do banco.** Do navegador só valem as escolhas: plano,
+  adicionais, cupom e adesão combinada.
+- **Se o total do servidor for diferente do da tela, nada é gravado.** A tela se atualiza e pede para
+  conferir, porque o vendedor pode já ter dito o preço ao cliente.
+- **Erro de cadastro não vira cotação.** Só veículo fora da tabela é gravado sem preço, como pede a R26.
+- **O retrato guarda nomes e textos**, não só códigos. Renomear um plano não muda cotação antiga.
+- **A numeração pode pular.** A sequência do banco não volta atrás quando uma gravação falha.
+
 ### Ícones
 
 - **Só `lucide-react`**, o padrão do shadcn/ui. O símbolo da marca é a única exceção, por ser logo.

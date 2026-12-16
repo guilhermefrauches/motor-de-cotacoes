@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { recortarCatalogo } from "@/lib/catalogo";
-import { alternarAdicional } from "@/lib/cotacao/escolhas";
+import {
+  alternarAdicional,
+  conferirEscolhas,
+  type Escolhas,
+  montarEntrada,
+  resumirTotais,
+  SEM_ESCOLHAS,
+} from "@/lib/cotacao/escolhas";
 import { explicar } from "@/lib/cotacao/explicar";
+import { montarRetrato } from "@/lib/cotacao/retrato";
 import {
   cotar,
   MENSAGENS_ERRO,
@@ -101,6 +109,120 @@ describe("explicação de cada motivo", () => {
       const e = explicar({ status: "erro", codigo }, contexto);
       expect(e.titulo && e.texto).toBeTruthy();
       expect(e.titulo + e.texto).not.toMatch(/_/);
+    }
+  });
+});
+
+describe("retrato (R26)", () => {
+  const negociacao = {
+    id: "n",
+    vendedor_id: "v",
+    base_id: "ligados-071",
+    etapa: "novo_lead" as const,
+    cliente_nome: "Maria",
+    cliente_celular: "11987654321",
+    cliente_email: null,
+    placa: "ABC1D23",
+    tipo: "carro" as const,
+    marca: "Renault",
+    modelo: "Clio Authentique Hi-Flex 1.0 16V 5p",
+    ano_modelo: 2006,
+    valor_fipe_centavos: 1_500_000,
+    uf: "PR",
+  };
+  const data = "2026-12-14";
+  const escolhas = {
+    plano: "principal",
+    adicionais: { principal: ["vidros_75"] },
+    adesoes: { principal: 15_000 },
+    cupom_pct: 10,
+  };
+  const calcular = (n: typeof negociacao, e: Escolhas) =>
+    cotar(montarEntrada(n, data, e), catalogo, { detalhado: true });
+  const retratar = (n: typeof negociacao, e: Escolhas) => {
+    const resultado = calcular(n, e);
+    if (resultado.status === "erro") throw new Error(resultado.codigo);
+    const { cupom_pct } = e;
+    const cotadoPor = { id: "v", nome: "Ana", whatsapp: "não pode ir para o retrato" };
+    return montarRetrato({ negociacao: n, data, cupom_pct, resultado, catalogo, cotadoPor });
+  };
+
+  it("guarda tudo o que a regra pede", () => {
+    const r = retratar(negociacao, escolhas);
+    expect(r).toMatchObject({
+      data,
+      cotado_por: { id: "v", nome: "Ana" },
+      cliente: { nome: "Maria" },
+      veiculo: { placa: "ABC1D23", valor_fipe_centavos: 1_500_000, ano_modelo: 2006, uf: "PR" },
+      regional: { id: "sul", nome: "Sul" },
+      categoria: { id: "carro", nome: "Carro" },
+      status: "ok",
+      motivo: null,
+      participacao: { valor_centavos: 150_000 },
+      adesao_original_centavos: 24_999,
+      adesao_final_centavos: 15_000,
+      valida_ate: "2026-12-21",
+    });
+    expect(r.faixa?.ate_centavos).toBeGreaterThanOrEqual(1_500_000);
+    expect(r.planos.map((p) => [p.nome, p.escolhido])).toEqual([
+      ["Essencial", false],
+      ["Principal", true],
+    ]);
+    expect(r.planos[1]).toMatchObject({
+      mensalidade_original_centavos: 12_192,
+      cupom_pct: 10,
+      mensalidade_final_centavos: 16_373,
+      adesao_original_centavos: 24_999,
+      adesao_final_centavos: 15_000,
+    });
+    expect(r.planos[1].servicos).toHaveLength(21);
+    expect(r.planos[1].adicionais.filter((a) => a.marcado).map((a) => a.nome)).toEqual([
+      "Vidros em geral: 75%",
+    ]);
+    expect(r.planos[1].adicionais.length).toBeGreaterThan(1);
+    expect(JSON.stringify(r)).not.toContain("não pode ir");
+  });
+
+  it("fora da tabela vai sem planos e com o motivo", () => {
+    expect(
+      retratar({ ...negociacao, valor_fipe_centavos: 99_900_000 }, SEM_ESCOLHAS),
+    ).toMatchObject({
+      status: "fora_da_tabela",
+      motivo: "acima_do_teto",
+      teto_centavos: 15_000_000,
+      planos: [],
+      valida_ate: null,
+      adesao_final_centavos: null,
+    });
+  });
+
+  it("o resumo muda com qualquer valor diferente", () => {
+    const resumo = (extra: Partial<Escolhas>) =>
+      resumirTotais(calcular(negociacao, { ...escolhas, ...extra }));
+    const original = resumo({});
+    expect(resumo({})).toBe(original);
+    for (const extra of [
+      { cupom_pct: 5 },
+      { plano: "essencial" },
+      { adesoes: {} },
+      { adicionais: {} },
+    ]) {
+      expect(resumo(extra)).not.toBe(original);
+    }
+  });
+
+  it("recusa escolhas fora do formato", () => {
+    expect(conferirEscolhas(escolhas)).toEqual(escolhas);
+    expect(conferirEscolhas(SEM_ESCOLHAS)).toEqual(SEM_ESCOLHAS);
+    for (const ruim of [
+      null,
+      "x",
+      { ...escolhas, adesoes: { principal: -1 } },
+      { ...escolhas, adesoes: { principal: 1.5 } },
+      { ...escolhas, adicionais: { principal: "vidros_75" } },
+      { ...escolhas, cupom_pct: "10" },
+    ]) {
+      expect(conferirEscolhas(ruim)).toBeNull();
     }
   });
 });

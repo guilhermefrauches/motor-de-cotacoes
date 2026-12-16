@@ -1,4 +1,5 @@
-import type { Catalogo, Entrada } from "@/lib/motor";
+import { z } from "zod";
+import type { Catalogo, Entrada, ResultadoDetalhado } from "@/lib/motor";
 import type { Negociacao } from "@/lib/negociacoes";
 
 /** O que o vendedor decide na tela. O resto vem da negociação e do catálogo. */
@@ -48,4 +49,36 @@ export function alternarAdicional(
     !!adicionais.find((x) => x.id === a)?.conflita_com.includes(b);
   const retirados = marcados.filter((m) => conflita(id, m) || conflita(m, id));
   return { marcados: [...marcados.filter((m) => !retirados.includes(m)), id], retirados };
+}
+
+/**
+ * Resumo do que está na tela. O servidor refaz a conta e compara os dois: se um preço mudou
+ * nesse meio-tempo, nada é gravado. Serve só para comparar, nenhum valor daqui é usado.
+ */
+export function resumirTotais(r: ResultadoDetalhado): string {
+  if (r.status === "erro") return r.codigo;
+  if (r.status === "fora_da_tabela") return [r.motivo, r.teto_centavos, r.cobre_desde].join(":");
+  return [
+    r.participacao.valor_centavos,
+    ...r.planos.flatMap((p) => [
+      p.plano,
+      p.selecionado,
+      p.mensalidade_final_centavos,
+      p.adesao_final_centavos,
+    ]),
+  ].join(":");
+}
+
+const ADESAO_MAXIMA = 1_000_000_000; // R$ 10 milhões: acima disso é erro de digitação.
+
+const esquema = z.object({
+  plano: z.string().nullable(),
+  adicionais: z.record(z.string(), z.array(z.string())),
+  adesoes: z.record(z.string(), z.number().int().min(0).max(ADESAO_MAXIMA)),
+  cupom_pct: z.number().nullable(),
+});
+
+/** Null quando o que chegou não tem o formato da tela. */
+export function conferirEscolhas(escolhas: unknown): Escolhas | null {
+  return esquema.safeParse(escolhas).data ?? null;
 }

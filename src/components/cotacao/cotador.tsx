@@ -1,23 +1,27 @@
 "use client";
 
-import { CircleAlert, MapPinned, Pencil } from "lucide-react";
+import { CircleAlert, FileCheck2, LoaderCircle, MapPinned, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useMemo, useState } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useId, useMemo, useState, useTransition } from "react";
+import { gerarCotacao, type RespostaAoGerar } from "@/app/(app)/cotacoes/acoes";
 import { useAvisoAoSair } from "@/components/formulario/use-aviso-ao-sair";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   alternarAdicional,
   type Escolhas,
   montarEntrada,
+  resumirTotais,
   SEM_ESCOLHAS,
 } from "@/lib/cotacao/escolhas";
 import { explicar, type Explicacao } from "@/lib/cotacao/explicar";
 import { formatarDinheiro } from "@/lib/formato";
-import { type Catalogo, cotar, CUPONS_ACEITOS, type ParticipacaoCotada } from "@/lib/motor";
+import { type Catalogo, cotar, CUPONS_ACEITOS } from "@/lib/motor";
 import type { Negociacao } from "@/lib/negociacoes";
 import { cn } from "@/lib/utils";
 import { CartaoPlano } from "./cartao-plano";
+import { TextoDaParticipacao } from "./participacao";
 
 interface Props {
   negociacao: Negociacao;
@@ -37,15 +41,42 @@ function Conteudo({ negociacao, catalogo, data }: Props) {
   const cupomId = useId();
   const [escolhas, setEscolhas] = useState<Escolhas>(SEM_ESCOLHAS);
   const [avisos, setAvisos] = useState<Record<string, string>>({});
+  const { refresh } = useRouter();
+  const [gerando, iniciar] = useTransition();
+  const [falha, setFalha] = useState<RespostaAoGerar | null>(null);
   useAvisoAoSair(
-    escolhas !== SEM_ESCOLHAS,
+    escolhas !== SEM_ESCOLHAS && !gerando,
     "Sair sem gerar a cotação? O plano e os ajustes escolhidos serão perdidos.",
   );
 
-  const resultado = useMemo(
-    () => cotar(montarEntrada(negociacao, data, escolhas), catalogo, { detalhado: true }),
-    [negociacao, data, escolhas, catalogo],
-  );
+  const { finais, resultado } = useMemo(() => {
+    const calcular = (e: Escolhas) =>
+      cotar(montarEntrada(negociacao, data, e), catalogo, { detalhado: true });
+    const resultado = calcular(escolhas);
+    // Com um plano só, não há o que escolher.
+    if (resultado.status === "ok" && resultado.planos.length === 1 && !escolhas.plano) {
+      const finais = { ...escolhas, plano: resultado.planos[0].plano };
+      return { finais, resultado: calcular(finais) };
+    }
+    return { finais: escolhas, resultado };
+  }, [negociacao, data, escolhas, catalogo]);
+
+  function gerar() {
+    setFalha(null);
+    iniciar(async () => {
+      try {
+        const resposta = await gerarCotacao(negociacao.id, finais, resumirTotais(resultado));
+        setFalha(resposta);
+        if (resposta.atualizar) refresh();
+      } catch (erro) {
+        // O redirecionamento para a cotação gravada também chega aqui.
+        unstable_rethrow(erro);
+        setFalha({
+          erro: "Não foi possível gerar a cotação. Confira sua conexão e tente de novo.",
+        });
+      }
+    });
+  }
 
   if (resultado.status !== "ok") {
     return (
@@ -55,15 +86,20 @@ function Conteudo({ negociacao, catalogo, data }: Props) {
           categorias: catalogo.categorias,
         })}
         negociacaoId={negociacao.id}
+        aoRegistrar={resultado.status === "fora_da_tabela" ? gerar : undefined}
+        registrando={gerando}
+        falha={falha?.erro}
       />
     );
   }
 
-  const mudar = (novas: Partial<Escolhas>) => setEscolhas((antes) => ({ ...antes, ...novas }));
+  function mudar(novas: Partial<Escolhas>) {
+    setFalha(null);
+    setEscolhas((antes) => ({ ...antes, ...novas }));
+  }
   const { planos, participacao, cobra_rastreador } = resultado;
-  // Com um plano só, não há o que escolher.
   const unico = planos.length === 1;
-  const escolhido = planos.find((p) => p.selecionado) ?? (unico ? planos[0] : undefined);
+  const escolhido = planos.find((p) => p.selecionado);
 
   function alternar(plano: string, adicional: string) {
     const { marcados, retirados } = alternarAdicional(
@@ -151,42 +187,59 @@ function Conteudo({ negociacao, catalogo, data }: Props) {
       </div>
 
       {/* Fica à vista enquanto o vendedor ajusta. No celular, logo acima do menu. */}
-      <div
-        role="status"
-        className="fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(20_40_75/0.08)] md:sticky md:inset-x-auto md:bottom-4 md:rounded-xl md:border md:px-6"
-      >
-        {escolhido ? (
-          <>
-            <p className="min-w-0">
-              <span className="block truncate text-sm text-muted-foreground">
-                Plano {escolhido.nome}
-              </span>
-              <span className="font-heading text-xl font-semibold text-noite">
-                {formatarDinheiro(escolhido.mensalidade_final_centavos)}
-              </span>
-              <span className="text-muted-foreground"> por mês</span>
-            </p>
-            <p className="text-right">
-              <span className="block text-sm text-muted-foreground">Adesão</span>
-              <span className="font-semibold">
-                {formatarDinheiro(escolhido.adesao_final_centavos)}
-              </span>
-            </p>
-          </>
-        ) : (
-          <p className="text-muted-foreground">Escolha um plano para ver o total.</p>
-        )}
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-10 grid gap-3 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(20_40_75/0.08)] md:sticky md:inset-x-auto md:bottom-4 md:rounded-xl md:border md:px-6">
+        {falha && <Falha texto={falha.erro} />}
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+          <div
+            role="status"
+            className="flex flex-1 items-end justify-between gap-8 md:justify-start"
+          >
+            {escolhido && (
+              <>
+                <p className="min-w-0">
+                  <span className="block truncate text-sm text-muted-foreground">
+                    Plano {escolhido.nome}
+                  </span>
+                  <span className="font-heading text-xl font-semibold text-noite">
+                    {formatarDinheiro(escolhido.mensalidade_final_centavos)}
+                  </span>
+                  <span className="text-muted-foreground"> por mês</span>
+                </p>
+                <p className="max-md:text-right">
+                  <span className="block text-sm text-muted-foreground">Adesão</span>
+                  <span className="font-semibold">
+                    {formatarDinheiro(escolhido.adesao_final_centavos)}
+                  </span>
+                </p>
+              </>
+            )}
+          </div>
+          <Button
+            type="button"
+            size="lg"
+            className="max-md:w-full"
+            disabled={!escolhido || gerando}
+            onClick={gerar}
+          >
+            {gerando ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              escolhido && <FileCheck2 aria-hidden="true" />
+            )}
+            {gerando ? "Gerando" : escolhido ? "Gerar cotação" : "Escolha um plano para gerar"}
+          </Button>
+        </div>
       </div>
     </div>
   );
 }
 
-export function TextoDaParticipacao({ participacao: p }: { participacao: ParticipacaoCotada }) {
+function Falha({ texto }: { texto: string }) {
   return (
-    <>
-      <strong>{formatarDinheiro(p.valor_centavos)}</strong>
-      {p.bps !== null && ` (${(p.bps / 100).toLocaleString("pt-BR")}% do valor FIPE)`}
-    </>
+    <Alert variant="destructive">
+      <CircleAlert aria-hidden="true" />
+      <AlertDescription>{texto}</AlertDescription>
+    </Alert>
   );
 }
 
@@ -199,9 +252,16 @@ function exclusivosDo(servicos: string[], planos: { servicos: string[] }[]): Set
 function AvisoSemPreco({
   explicacao: { titulo, texto, corrigir },
   negociacaoId,
+  aoRegistrar,
+  registrando,
+  falha,
 }: {
   explicacao: Explicacao;
   negociacaoId: string;
+  /** Só quando o veículo está fora da tabela: erro de cadastro não vira cotação. */
+  aoRegistrar?: () => void;
+  registrando: boolean;
+  falha?: string;
 }) {
   return (
     <section className="flex max-w-2xl gap-4 rounded-xl border bg-card p-5 sm:p-6">
@@ -209,13 +269,26 @@ function AvisoSemPreco({
       <div>
         <h2 className="text-xl font-semibold text-noite">{titulo}</h2>
         <p className="mt-1">{texto}</p>
-        {corrigir && (
-          <Button asChild variant="outline" className="mt-4">
-            <Link href={`/negociacoes/${negociacaoId}/editar`}>
-              <Pencil aria-hidden="true" />
-              Corrigir dados
-            </Link>
-          </Button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {aoRegistrar && (
+            <Button type="button" disabled={registrando} onClick={aoRegistrar}>
+              {registrando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {registrando ? "Registrando" : "Registrar cotação sem preço"}
+            </Button>
+          )}
+          {corrigir && (
+            <Button asChild variant="outline">
+              <Link href={`/negociacoes/${negociacaoId}/editar`}>
+                <Pencil aria-hidden="true" />
+                Corrigir dados
+              </Link>
+            </Button>
+          )}
+        </div>
+        {falha && (
+          <div className="mt-4">
+            <Falha texto={falha} />
+          </div>
         )}
       </div>
     </section>

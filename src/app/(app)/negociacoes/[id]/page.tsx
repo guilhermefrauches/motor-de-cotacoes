@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Cotador } from "@/components/cotacao/cotador";
+import { ListaDeCotacoes } from "@/components/cotacao/lista";
 import { EtiquetaDaEtapa } from "@/components/negociacao/etapa";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,6 +16,7 @@ import {
   formatarPlaca,
   hojeEmSaoPaulo,
 } from "@/lib/formato";
+import { listarCotacoes } from "@/lib/cotacoes";
 import { lerNegociacao, type Negociacao } from "@/lib/negociacoes";
 import { exigirUsuario } from "@/lib/sessao";
 import { clienteDoUsuario } from "@/lib/supabase/servidor";
@@ -67,12 +69,26 @@ async function Conteudo({ id }: { id: string }) {
           </Link>
         </Button>
       </div>
-      <div className="mt-8 max-md:pb-20">
+      <div className="mt-8 max-md:pb-36">
         <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
           <Planos negociacao={n} />
         </Suspense>
+        <Suspense>
+          <CotacoesAnteriores negociacaoId={n.id} />
+        </Suspense>
       </div>
     </>
+  );
+}
+
+async function CotacoesAnteriores({ negociacaoId }: { negociacaoId: string }) {
+  const { cotacoes } = await listarCotacoes(negociacaoId);
+  if (cotacoes.length === 0) return null;
+  return (
+    <section className="mt-10">
+      <h2 className="mb-4 text-xl font-semibold text-noite">Cotações geradas</h2>
+      <ListaDeCotacoes cotacoes={cotacoes} hoje={hojeEmSaoPaulo()} />
+    </section>
   );
 }
 
