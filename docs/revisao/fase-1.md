@@ -575,3 +575,25 @@ export function normalizar(texto: string): string {
 }
 ```
 
+## 10. Git log
+
+```text
+8ff5328 test(motor): casos de conferência e caminhos de erro
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+c54e19b feat(motor): fluxo da cotação (R1–R4, R10–R25)
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+1b0a386 feat(motor): busca do veículo na lista (R5–R9)
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+46da215 feat(motor): tipos, normalização e arredondamento (R7, R17)
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+87fb6ca docs: playbook, dados.json, decisoes.md e relatório de revisão da fase 1
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+6b0b3d6 chore: setup Next.js, TypeScript, Tailwind, ESLint e Vitest
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+```
