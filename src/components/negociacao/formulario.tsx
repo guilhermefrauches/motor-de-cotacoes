@@ -214,7 +214,7 @@ function Formulario({ negociacao, opcoes, anoAtual, baseId, escolheBase }: Props
       )}
       <Button type="submit" size="lg" disabled={salvando} className="sm:justify-self-start">
         {salvando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-        {salvando ? "Salvando" : "Salvar"}
+        {salvando ? "Salvando" : negociacao ? "Salvar" : "Salvar e cotar"}
       </Button>
     </form>
   );
@@ -373,9 +373,7 @@ function Veiculo({
           carregar={async () =>
             manual
               ? buscarSugestoes(tipo, marca)
-              : paraOpcoes(
-                  await listarModelos(tipo, acharCodigo(await listarMarcas(tipo), marca)),
-                )
+              : paraOpcoes(await listarModelos(tipo, acharCodigo(await listarMarcas(tipo), marca)))
           }
           aoFalhar={() => setModo("falhou")}
           aoEscolher={({ nome }) => {

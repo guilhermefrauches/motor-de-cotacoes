@@ -102,6 +102,16 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **A base não muda depois de criada**, e a do vendedor é sempre a do perfil, conferida no servidor.
 - **Negociação de outro vendedor aparece como "não encontrada"**, para não confirmar que ela existe.
 
+### Cotação na tela
+
+- **A tela recalcula no navegador com o mesmo motor do servidor**, sem esperar a rede. O catálogo vai
+  recortado: só a tabela da regional e a marca do veículo.
+- **Adicionais que não vão juntos são trocados**, com aviso, em vez de mostrar o erro da R21 depois.
+- **Com um plano só, ele já vem escolhido.**
+- **O que muda entre os planos aparece em negrito.** Uma etiqueta "só neste plano" faria uma cobertura
+  menor parecer vantagem.
+- **Os ajustes não ficam salvos antes de gerar.** A tela avisa ao sair.
+
 ### Ícones
 
 - **Só `lucide-react`**, o padrão do shadcn/ui. O símbolo da marca é a única exceção, por ser logo.

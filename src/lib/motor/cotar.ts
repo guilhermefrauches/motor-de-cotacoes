@@ -21,7 +21,7 @@ import type {
 import { encontrarVeiculo, type VeiculoEncontrado } from "./veiculo";
 
 const TIPOS_DE_VEICULO: readonly string[] = ["carro", "moto", "caminhao"];
-const CUPONS_ACEITOS: readonly number[] = [5, 10, 15];
+export const CUPONS_ACEITOS: readonly number[] = [5, 10, 15];
 const DIAS_DE_VALIDADE = 7;
 const COMPOSICAO_VAZIA: Composicao = { servicos: [], adicionais: [] };
 

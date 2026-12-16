@@ -3,12 +3,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Cotador } from "@/components/cotacao/cotador";
 import { EtiquetaDaEtapa } from "@/components/negociacao/etapa";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatarAno, formatarCelular, formatarDinheiro, formatarPlaca } from "@/lib/formato";
-import { lerNegociacao } from "@/lib/negociacoes";
+import { carregarCatalogo, recortarCatalogo } from "@/lib/catalogo";
+import {
+  formatarAno,
+  formatarCelular,
+  formatarDinheiro,
+  formatarPlaca,
+  hojeEmSaoPaulo,
+} from "@/lib/formato";
+import { lerNegociacao, type Negociacao } from "@/lib/negociacoes";
 import { exigirUsuario } from "@/lib/sessao";
+import { clienteDoUsuario } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = { title: "Negociação" };
 
@@ -35,27 +44,47 @@ async function Conteudo({ id }: { id: string }) {
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-2xl font-semibold text-noite">{n.cliente_nome}</h1>
-          <EtiquetaDaEtapa etapa={n.etapa} />
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-semibold text-noite">{n.cliente_nome}</h1>
+            <EtiquetaDaEtapa etapa={n.etapa} />
+          </div>
+          <p className="mt-1 text-muted-foreground">
+            {formatarCelular(n.cliente_celular)}
+            {n.cliente_email && `, ${n.cliente_email}`}
+          </p>
+          <p className="mt-3 font-semibold">
+            {n.marca} {n.modelo}
+          </p>
+          <p className="text-muted-foreground">{veiculo.join(", ")}</p>
         </div>
-        <p className="mt-1 text-muted-foreground">
-          {formatarCelular(n.cliente_celular)}
-          {n.cliente_email && `, ${n.cliente_email}`}
-        </p>
-        <p className="mt-3 font-semibold">
-          {n.marca} {n.modelo}
-        </p>
-        <p className="text-muted-foreground">{veiculo.join(", ")}</p>
+        <Button asChild variant="outline">
+          <Link href={`/negociacoes/${n.id}/editar`}>
+            <Pencil aria-hidden="true" />
+            Corrigir dados
+          </Link>
+        </Button>
       </div>
-      <Button asChild variant="outline">
-        <Link href={`/negociacoes/${n.id}/editar`}>
-          <Pencil aria-hidden="true" />
-          Corrigir dados
-        </Link>
-      </Button>
-    </div>
+      <div className="mt-8 max-md:pb-20">
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+          <Planos negociacao={n} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function Planos({ negociacao }: { negociacao: Negociacao }) {
+  const data = hojeEmSaoPaulo();
+  const catalogo = await carregarCatalogo(await clienteDoUsuario(), { marca: negociacao.marca });
+  const { base_id: base, uf } = negociacao;
+  return (
+    <Cotador
+      negociacao={negociacao}
+      catalogo={recortarCatalogo(catalogo, { base, uf, data })}
+      data={data}
+    />
   );
 }

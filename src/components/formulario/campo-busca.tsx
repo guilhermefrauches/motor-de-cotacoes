@@ -71,7 +71,9 @@ export function CampoBusca({
   const { visiveis, total } = filtrar(opcoes ?? [], texto);
   const digitado = texto.trim();
   const ofereceTexto =
-    aceitaTexto && digitado !== "" && !visiveis.some((o) => normalizar(o.nome) === normalizar(digitado));
+    aceitaTexto &&
+    digitado !== "" &&
+    !visiveis.some((o) => normalizar(o.nome) === normalizar(digitado));
 
   return (
     <Popover open={aberto} onOpenChange={abrir}>
@@ -88,7 +90,12 @@ export function CampoBusca({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command shouldFilter={false}>
-          <CommandInput placeholder={busca} aria-label={busca} value={texto} onValueChange={setTexto} />
+          <CommandInput
+            placeholder={busca}
+            aria-label={busca}
+            value={texto}
+            onValueChange={setTexto}
+          />
           <CommandList className="max-h-[min(18rem,40dvh)] p-1">
             {opcoes === null ? (
               <p role="status" className="flex items-center gap-2 p-3 text-muted-foreground">
@@ -98,7 +105,11 @@ export function CampoBusca({
             ) : (
               <>
                 {visiveis.map((o) => (
-                  <Item key={o.codigo || o.nome} valor={o.codigo || o.nome} aoEscolher={() => escolher(o)}>
+                  <Item
+                    key={o.codigo || o.nome}
+                    valor={o.codigo || o.nome}
+                    aoEscolher={() => escolher(o)}
+                  >
                     {o.nome}
                   </Item>
                 ))}
@@ -112,7 +123,9 @@ export function CampoBusca({
                 )}
                 {visiveis.length === 0 && !ofereceTexto && (
                   <p role="status" className="p-3 text-muted-foreground">
-                    {aceitaTexto && !digitado ? "Digite o nome." : "Nada encontrado com esse texto."}
+                    {aceitaTexto && !digitado
+                      ? "Digite o nome."
+                      : "Nada encontrado com esse texto."}
                   </p>
                 )}
                 {total > visiveis.length && (
@@ -139,7 +152,11 @@ function Item({
   children: React.ReactNode;
 }) {
   return (
-    <CommandItem value={valor} onSelect={aoEscolher} className="min-h-11 text-base md:min-h-9 md:text-sm">
+    <CommandItem
+      value={valor}
+      onSelect={aoEscolher}
+      className="min-h-11 text-base md:min-h-9 md:text-sm"
+    >
       {children}
     </CommandItem>
   );
