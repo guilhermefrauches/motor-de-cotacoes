@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import type { TipoVeiculo } from "@/lib/motor";
-import type { Etapa } from "./rotulos";
+import type { Etapa, MotivoDaPerda } from "./rotulos";
 import { clienteDoUsuario } from "./supabase/servidor";
 
 /** Leituras sob RLS: o vendedor só enxerga as próprias negociações. */
@@ -14,6 +14,8 @@ export interface Negociacao {
   vendedor_id: string;
   base_id: string;
   etapa: Etapa;
+  motivo_perda: MotivoDaPerda | null;
+  perda_detalhe: string | null;
   cliente_nome: string;
   cliente_celular: string;
   cliente_email: string | null;
@@ -68,7 +70,7 @@ export const lerNegociacao = cache(async (id: string): Promise<Negociacao | null
   const { data, error } = await supabase
     .from("negociacoes")
     .select(
-      `id, vendedor_id, base_id, etapa, cliente_nome, cliente_celular, cliente_email, placa,
+      `id, vendedor_id, base_id, etapa, motivo_perda, perda_detalhe, cliente_nome, cliente_celular, cliente_email, placa,
        tipo, marca, modelo, ano_modelo, valor_fipe_centavos, uf`,
     )
     .eq("id", id)

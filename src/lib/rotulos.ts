@@ -15,3 +15,15 @@ export const ETAPAS: Record<Etapa, string> = {
   venda: "Venda",
   perdida: "Perdida",
 };
+
+export type MotivoDaPerda =
+  "preco" | "concorrente" | "sem_resposta" | "desistiu" | "sem_cobertura" | "outro";
+
+export const MOTIVOS_DA_PERDA: Record<MotivoDaPerda, string> = {
+  preco: "Achou caro",
+  concorrente: "Fechou com concorrente",
+  sem_resposta: "Parou de responder",
+  desistiu: "Desistiu de contratar",
+  sem_cobertura: "Veículo sem cobertura",
+  outro: "Outro motivo",
+};

@@ -9,7 +9,7 @@ import { exigirUsuario } from "@/lib/sessao";
 
 export default function LayoutDoApp({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col md:grid md:grid-cols-[15rem_1fr]">
+    <div className="flex flex-1 flex-col md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <header className="flex items-center justify-between gap-4 bg-noite px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-8 md:p-5 print:hidden">
         <Link
           href="/negociacoes"
@@ -18,7 +18,7 @@ export default function LayoutDoApp({ children }: { children: React.ReactNode })
           <Logo className="text-xl text-white md:text-2xl" />
         </Link>
         <Suspense>
-          <Menu />
+          <MenuDoUsuario />
         </Suspense>
         <div className="flex items-center gap-2 md:mt-auto md:justify-between">
           <Suspense>
@@ -43,6 +43,11 @@ export default function LayoutDoApp({ children }: { children: React.ReactNode })
       </main>
     </div>
   );
+}
+
+async function MenuDoUsuario() {
+  const usuario = await exigirUsuario();
+  return <Menu admin={usuario.papel === "admin"} />;
 }
 
 async function QuemEntrou() {

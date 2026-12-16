@@ -119,6 +119,8 @@ describe("retrato (R26)", () => {
     vendedor_id: "v",
     base_id: "ligados-071",
     etapa: "novo_lead" as const,
+    motivo_perda: null,
+    perda_detalhe: null,
     cliente_nome: "Maria",
     cliente_celular: "11987654321",
     cliente_email: null,

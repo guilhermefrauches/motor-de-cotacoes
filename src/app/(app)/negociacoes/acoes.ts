@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
+import { conferirMovimento, type Movimento } from "@/lib/funil";
 import {
   conferirNegociacao,
   type DadosDaNegociacao,
@@ -62,4 +64,28 @@ export async function salvarNegociacao(
 
   // Troca a entrada do histórico: voltar não reabre o formulário já salvo.
   redirect(`/negociacoes/${data.id}`, RedirectType.replace);
+}
+
+/** Muda a etapa no funil. O RLS decide se a negociação é da pessoa. Devolve o erro, se houver. */
+export async function moverEtapa(id: string, movimento: Movimento): Promise<string | null> {
+  await exigirUsuario();
+  const { linha, erro } = conferirMovimento(movimento);
+  if (!linha) return erro;
+
+  const atual = await lerNegociacao(String(id));
+  if (!atual) return "Essa negociação não existe mais ou é de outro vendedor.";
+
+  const supabase = await clienteDoUsuario();
+  const { data, error } = await supabase
+    .from("negociacoes")
+    .update(linha)
+    .eq("id", atual.id)
+    .select("id");
+  if (error || data.length === 0) {
+    console.error("Falha ao mover a negociação:", error?.code, error?.message);
+    return "Não foi possível mover agora. Tente de novo.";
+  }
+  // A etapa aparece no funil, na lista e na negociação, que podem estar guardados no navegador.
+  revalidatePath("/", "layout");
+  return null;
 }

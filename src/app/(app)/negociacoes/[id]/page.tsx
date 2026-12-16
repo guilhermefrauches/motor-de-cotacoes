@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Cotador } from "@/components/cotacao/cotador";
 import { ListaDeCotacoes } from "@/components/cotacao/lista";
 import { EtiquetaDaEtapa } from "@/components/negociacao/etapa";
+import { MoverEtapa } from "@/components/negociacao/mover";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { carregarCatalogo, recortarCatalogo } from "@/lib/catalogo";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/formato";
 import { listarCotacoes } from "@/lib/cotacoes";
 import { lerNegociacao, type Negociacao } from "@/lib/negociacoes";
+import { MOTIVOS_DA_PERDA } from "@/lib/rotulos";
 import { exigirUsuario } from "@/lib/sessao";
 import { clienteDoUsuario } from "@/lib/supabase/servidor";
 
@@ -53,6 +55,11 @@ async function Conteudo({ id }: { id: string }) {
             <h1 className="text-2xl font-semibold text-noite">{n.cliente_nome}</h1>
             <EtiquetaDaEtapa etapa={n.etapa} />
           </div>
+          {n.motivo_perda && (
+            <p className="mt-1 text-destructive">
+              {[MOTIVOS_DA_PERDA[n.motivo_perda], n.perda_detalhe].filter(Boolean).join(": ")}
+            </p>
+          )}
           <p className="mt-1 text-muted-foreground">
             {formatarCelular(n.cliente_celular)}
             {n.cliente_email && `, ${n.cliente_email}`}
@@ -62,12 +69,15 @@ async function Conteudo({ id }: { id: string }) {
           </p>
           <p className="text-muted-foreground">{veiculo.join(", ")}</p>
         </div>
-        <Button asChild variant="outline">
-          <Link href={`/negociacoes/${n.id}/editar`}>
-            <Pencil aria-hidden="true" />
-            Corrigir dados
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <MoverEtapa id={n.id} cliente={n.cliente_nome} etapa={n.etapa} />
+          <Button asChild variant="outline">
+            <Link href={`/negociacoes/${n.id}/editar`}>
+              <Pencil aria-hidden="true" />
+              Corrigir dados
+            </Link>
+          </Button>
+        </div>
       </div>
       <div className="mt-8 max-md:pb-36">
         <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>

@@ -9,6 +9,7 @@ const MAXIMO = 60;
 export function filtrar<T extends { nome: string }>(
   opcoes: T[],
   texto: string,
+  maximo = MAXIMO,
 ): { visiveis: T[]; total: number } {
   const palavras = texto.split(/\s+/).map(normalizar).filter(Boolean);
   const achados = opcoes
@@ -18,5 +19,5 @@ export function filtrar<T extends { nome: string }>(
     const ordem = ({ nome }: { nome: string }) => (nome.startsWith(palavras[0]) ? 0 : 1);
     achados.sort((a, b) => ordem(a) - ordem(b));
   }
-  return { visiveis: achados.slice(0, MAXIMO).map((a) => a.opcao), total: achados.length };
+  return { visiveis: achados.slice(0, maximo).map((a) => a.opcao), total: achados.length };
 }

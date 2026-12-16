@@ -145,3 +145,20 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **A cor é a do texto em volta.** Âmbar só no plano escolhido e em destaques da marca.
 - **Botão só com ícone leva `aria-label`**; ícone decorativo leva `aria-hidden`.
 - **Com moderação:** menu, botões de ação, status e serviços da proposta.
+
+## Funil
+
+- **Mover é um botão, não arrastar.** Funciona igual no celular, no computador e pelo teclado.
+- **Perdida exige o motivo.** A regra está na tela, no servidor e no banco. Sair de Perdida apaga o
+  motivo.
+- **Qualquer etapa pode ser desfeita**, inclusive Venda e Perdida, porque toque errado acontece.
+- **Gerar a primeira cotação move de "Novo lead" para "Cotação".** Cotar de novo não mexe na etapa.
+- **Os filtros ficam no endereço**, então voltar e recarregar mantêm o que estava na tela.
+- **O menu do celular mostra até quatro itens.** Se houver mais, os menos usados vão para "Mais".
+
+## Leitura dos preços
+
+- **O catálogo é lido em uma consulta só** (`ler_catalogo`). Em 17 consultas, uma gravação do admin no
+  meio da leitura poderia misturar preços antigos e novos em uma cotação que não muda mais.
+- **Gerar cotação também recusa se um serviço ou adicional mudou** com a tela aberta, e não só o preço.
+  A proposta nunca sai diferente do que o vendedor viu.
