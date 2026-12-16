@@ -186,3 +186,17 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
   trabalho da outra.
 - **Tabela que já começou a valer não se exclui.** Encerra-se pela data final.
 - **A regional e a lista de veículos só se escolhem ao criar a tabela.**
+
+### Adicionais e planos
+
+- **Mudar o preço de um adicional já vem com "Aplicar este preço nos planos" marcado.** A cotação cobra
+  o preço que está na composição do plano. Sem isso, o admin mudaria o preço e nada mudaria na venda. A
+  tela diz em quantas combinações o preço muda; desmarcado, diz o que a cotação continua cobrando.
+- **Conflito entre adicionais se marca em um dos dois e vale nos dois.**
+- **A composição é por regional, com "Copiar de outra regional".** Repetir 21 serviços à mão daria erro.
+- **Serviços se ordenam por botões, não arrastando.** Funciona no celular e no teclado.
+- **Para parar de vender um plano, desmarcam-se as regionais.** Plano com preço nas tabelas não se
+  exclui nem muda de tipo de veículo.
+- **Plano novo só aparece na cotação depois de ter preço em uma tabela.** A lista e a tela avisam.
+- **Nos cadastros fora das tabelas de preço, vale a última gravação.** O aviso de que outra pessoa salvou
+  antes existe só nas tabelas, onde o erro custaria mais.

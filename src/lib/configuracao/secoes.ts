@@ -1,8 +1,10 @@
 import {
   Building2,
+  CirclePlus,
   LifeBuoy,
   type LucideIcon,
   MapPinned,
+  ShieldCheck,
   Table2,
 } from "lucide-react";
 
@@ -25,6 +27,18 @@ export const SECOES: { href: string; nome: string; descricao: string; Icone: Luc
     nome: "Serviços",
     descricao: "O que os planos podem incluir",
     Icone: LifeBuoy,
+  },
+  {
+    href: "/configuracao/adicionais",
+    nome: "Adicionais",
+    descricao: "Preço e o que não pode ir junto",
+    Icone: CirclePlus,
+  },
+  {
+    href: "/configuracao/planos",
+    nome: "Planos",
+    descricao: "Serviços e adicionais em cada regional",
+    Icone: ShieldCheck,
   },
   {
     href: "/configuracao/tabelas",

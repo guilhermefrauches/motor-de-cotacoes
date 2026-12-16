@@ -8,9 +8,13 @@ import {
   conferir,
   type DadosDaBase,
   type DadosDaRegional,
+  type DadosDoAdicional,
+  type DadosDoPlano,
   type DadosDoServico,
   type Erros,
+  esquemaAdicional,
   esquemaBase,
+  esquemaPlano,
   esquemaRegional,
   esquemaServico,
 } from "@/lib/configuracao/regras";
@@ -37,6 +41,7 @@ const MENSAGENS: Record<string, string> = {
   P0002: "Este cadastro foi excluído por outra pessoa. Volte para a lista.",
   P0409:
     "Outra pessoa salvou esta tabela depois que você abriu. Recarregue para ver como ficou e refaça a sua mudança.",
+  "23514": "Plano com preço nas tabelas não muda de tipo de veículo.",
   "23P01": "Há faixas que se sobrepõem. Confira os valores de início e fim.",
   "23503": "Algo escolhido aqui foi excluído por outra pessoa. Recarregue a página.",
 };
@@ -46,6 +51,8 @@ const TABELAS = {
   regionais: "regionais",
   bases: "bases",
   servicos: "servicos",
+  adicionais: "adicionais",
+  planos: "planos",
   tabelas: "tabelas_preco",
 } as const;
 export type Cadastro = keyof typeof TABELAS;
@@ -134,6 +141,20 @@ export async function salvarServico(id: string | null, dados: DadosDoServico) {
       .select("id");
     return { error: error ?? (data.length === 0 ? { code: "P0002", message: "não existe" } : null) };
   });
+}
+
+export async function salvarAdicional(id: string | null, dados: DadosDoAdicional) {
+  return salvar("adicionais", id, esquemaAdicional, dados, (supabase, p) =>
+    supabase.rpc("salvar_adicional", {
+      p: { ...p, conflita_com: p.conflita_com.filter((outro) => outro !== p.id) },
+    }),
+  );
+}
+
+export async function salvarPlano(id: string | null, dados: DadosDoPlano) {
+  return salvar("planos", id, esquemaPlano, dados, (supabase, p) =>
+    supabase.rpc("salvar_plano", { p }),
+  );
 }
 
 export async function salvarTabela(id: string | null, dados: DadosDaTabela) {

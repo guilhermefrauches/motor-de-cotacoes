@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TipoVeiculo } from "@/lib/motor";
 import { clienteDoUsuario } from "@/lib/supabase/servidor";
+import type { DadosDoPlano } from "./regras";
 import type { DadosDaTabela, FaixaEditada } from "./tabela";
 
 /** Leituras para as telas da Configuração, com a sessão do admin (sob RLS). */
@@ -217,6 +218,121 @@ export async function lerOpcoesDaTabela(): Promise<OpcoesDaTabela> {
     planos: planos.map(({ plano_regionais, ...p }) => ({
       ...p,
       regionais: plano_regionais.map((l) => l.regional_id),
+    })),
+  };
+}
+
+export interface Adicional {
+  id: string;
+  nome: string;
+  preco_centavos: number;
+  conflita_com: string[];
+  /** Onde é oferecido, com o preço que a cotação cobra ali. */
+  ofertas: { plano: string; regional: string; preco_centavos: number }[];
+}
+
+export async function listarAdicionais(): Promise<Adicional[]> {
+  const supabase = await clienteDoUsuario();
+  type Linha = Pick<Adicional, "id" | "nome" | "preco_centavos"> & {
+    plano_adicionais: {
+      preco_centavos: number;
+      plano: { nome: string };
+      regional: { nome: string };
+    }[];
+  };
+  const [linhas, conflitos] = await Promise.all([
+    exigirDados(
+      supabase
+        .from("adicionais")
+        .select(
+          `id, nome, preco_centavos,
+           plano_adicionais(preco_centavos, plano:planos(nome), regional:regionais(nome))`,
+        )
+        .order("nome")
+        .overrideTypes<Linha[], { merge: false }>(),
+    ),
+    exigirDados<{ adicional_a: string; adicional_b: string }[]>(
+      supabase.from("adicional_conflitos").select("adicional_a, adicional_b"),
+    ),
+  ]);
+  return linhas.map(({ plano_adicionais, ...a }) => ({
+    ...a,
+    conflita_com: conflitos.flatMap((c) =>
+      c.adicional_a === a.id ? [c.adicional_b] : c.adicional_b === a.id ? [c.adicional_a] : [],
+    ),
+    ofertas: plano_adicionais.map((o) => ({
+      plano: o.plano.nome,
+      regional: o.regional.nome,
+      preco_centavos: o.preco_centavos,
+    })),
+  }));
+}
+
+export interface PlanoNaLista {
+  id: string;
+  nome: string;
+  tipo_veiculo: TipoVeiculo;
+  ordem: number;
+  regionais: string[];
+  /** Em quantas faixas de preço aparece. Sem nenhuma, não sai na cotação (R12). */
+  faixas: number;
+}
+
+export async function listarPlanos(): Promise<PlanoNaLista[]> {
+  const supabase = await clienteDoUsuario();
+  type Linha = Omit<PlanoNaLista, "regionais" | "faixas"> & {
+    plano_regionais: { regional_id: string }[];
+    faixa_mensalidades: { count: number }[];
+  };
+  const linhas = await exigirDados(
+    supabase
+      .from("planos")
+      .select(
+        "id, nome, tipo_veiculo, ordem, plano_regionais(regional_id), faixa_mensalidades(count)",
+      )
+      .order("ordem")
+      .order("id")
+      .overrideTypes<Linha[], { merge: false }>(),
+  );
+  return linhas.map(({ plano_regionais, faixa_mensalidades, ...p }) => ({
+    ...p,
+    regionais: plano_regionais.map((l) => l.regional_id),
+    faixas: faixa_mensalidades[0]?.count ?? 0,
+  }));
+}
+
+export async function lerPlano(id: string): Promise<DadosDoPlano | null> {
+  const supabase = await clienteDoUsuario();
+  type Linha = Omit<DadosDoPlano, "regionais"> & {
+    plano_regionais: { regional_id: string }[];
+    plano_servicos: { regional_id: string; servico_id: string; detalhe: string | null }[];
+    plano_adicionais: { regional_id: string; adicional_id: string; preco_centavos: number }[];
+  };
+  const linha = await exigirDados<Linha | null>(
+    supabase
+      .from("planos")
+      .select(
+        `nome, descricao, tipo_veiculo, ordem, plano_regionais(regional_id),
+         plano_servicos(regional_id, servico_id, detalhe),
+         plano_adicionais(regional_id, adicional_id, preco_centavos)`,
+      )
+      .eq("id", id)
+      .order("posicao", { referencedTable: "plano_servicos" })
+      .order("posicao", { referencedTable: "plano_adicionais" })
+      .maybeSingle<Linha>(),
+  );
+  if (!linha) return null;
+  const { plano_regionais, plano_servicos, plano_adicionais, ...plano } = linha;
+  return {
+    ...plano,
+    regionais: plano_regionais.map(({ regional_id }) => ({
+      regional_id,
+      servicos: plano_servicos
+        .filter((s) => s.regional_id === regional_id)
+        .map((s) => ({ servico_id: s.servico_id, detalhe: s.detalhe ?? "" })),
+      adicionais: plano_adicionais
+        .filter((a) => a.regional_id === regional_id)
+        .map((a) => ({ adicional_id: a.adicional_id, preco_centavos: a.preco_centavos })),
     })),
   };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TipoVeiculo } from "@/lib/motor";
 
 /** O que cada formulário da Configuração envia, conferido no servidor com mensagens para a tela. */
 
@@ -57,3 +58,74 @@ export function conferir<T>(
   for (const { path, message } of conferido.error.issues) erros[path.join(".")] ??= message;
   return { erros };
 }
+
+const preco = z
+  .number("Informe o preço")
+  .int("Informe o preço")
+  .min(0, "Informe o preço")
+  .max(100_000_000, "Preço alto demais");
+
+export const esquemaAdicional = z.object({
+  nome,
+  preco_centavos: preco,
+  conflita_com: ids,
+  aplicar_nos_planos: z.boolean(),
+});
+export interface DadosDoAdicional {
+  nome: string;
+  preco_centavos: number | null;
+  conflita_com: string[];
+  /** A cotação cobra o preço da composição do plano (R19), não o do cadastro. */
+  aplicar_nos_planos: boolean;
+}
+
+export interface ComposicaoEditada {
+  regional_id: string;
+  /** Na ordem em que aparecem na cotação (R18). */
+  servicos: { servico_id: string; detalhe: string }[];
+  adicionais: { adicional_id: string; preco_centavos: number | null }[];
+}
+export interface DadosDoPlano {
+  nome: string;
+  descricao: string;
+  tipo_veiculo: TipoVeiculo;
+  ordem: number | null;
+  /** Só as regionais que o plano atende. */
+  regionais: ComposicaoEditada[];
+}
+
+const semRepetir = <T>(lista: T[], id: (item: T) => string) =>
+  new Set(lista.map(id)).size === lista.length;
+
+export const esquemaPlano = z.object({
+  nome,
+  descricao: z.string().trim().max(200, "Use no máximo 200 letras"),
+  tipo_veiculo: z.enum(["carro", "moto", "caminhao"], "Escolha o tipo"),
+  ordem: z
+    .number("Informe um número")
+    .int("Informe um número inteiro")
+    .min(0, "Informe um número a partir de zero")
+    .max(9999, "Use no máximo 9999"),
+  regionais: z
+    .array(
+      z.object({
+        regional_id: z.string().min(1),
+        servicos: z
+          .array(
+            z.object({
+              servico_id: z.string().min(1),
+              detalhe: z
+                .string()
+                .trim()
+                .max(200, "Use no máximo 200 letras")
+                .transform((v) => v || null),
+            }),
+          )
+          .refine((l) => semRepetir(l, (s) => s.servico_id), "Há um serviço repetido"),
+        adicionais: z
+          .array(z.object({ adicional_id: z.string().min(1), preco_centavos: preco }))
+          .refine((l) => semRepetir(l, (a) => a.adicional_id), "Há um adicional repetido"),
+      }),
+    )
+    .refine((l) => semRepetir(l, (r) => r.regional_id), "Há uma regional repetida"),
+});
