@@ -13,7 +13,8 @@
     "db:migrar": "tsx scripts/migrar.ts",
     "seed": "tsx scripts/seed.ts",
     "conferir": "tsx scripts/conferir.ts",
-    "rls": "tsx scripts/rls.ts"
+    "rls": "tsx scripts/rls.ts",
+    "limpar-operacao": "tsx scripts/limpar-operacao.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

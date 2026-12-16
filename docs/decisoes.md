@@ -69,3 +69,18 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Usuário desativado perde o acesso na hora**, mesmo com a sessão aberta.
 - **O teste de acesso roda em uma transação desfeita no final.** Uma cotação de teste gravada de
   verdade nunca mais poderia ser apagada.
+
+### Limpeza antes da entrega
+
+- **`npm run limpar-operacao`** apaga propostas, cotações e negociações e volta a numeração para 1. Não
+  toca na configuração nem nos usuários. Existe porque os testes gravam no mesmo banco da entrega, e
+  cotação gravada não pode ser apagada pelo sistema.
+- **É a única exceção à trava de cotações.** O script desliga o trigger, apaga e religa, em uma só
+  transação, e exige a `DATABASE_URL` (dono do banco) e uma confirmação digitada. O app não tem esse
+  acesso.
+
+## Aplicativo
+
+- **Proposta inexistente responde HTTP 200**, com a página "não encontrada" e `noindex`. O Next envia a
+  casca da página antes de consultar o banco, então o código 404 não é mais possível. Buscadores não
+  indexam a página.
