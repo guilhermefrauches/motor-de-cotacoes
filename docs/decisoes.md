@@ -84,6 +84,11 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Proposta inexistente responde HTTP 200**, com a página "não encontrada" e `noindex`. O Next envia a
   casca da página antes de consultar o banco, então o código 404 não é mais possível. Buscadores não
   indexam a página.
+- **O cookie de sessão é fechado para o JavaScript da página** (`httpOnly`) e só trafega em HTTPS na
+  produção. Por isso todo acesso ao banco com login passa pelo servidor.
+- **O `proxy.ts` só redireciona quem não tem sessão.** Quem confere perfil e situação do usuário é o
+  servidor, a cada página e a cada ação, e o banco confere de novo com RLS.
+- **As funções rodam em São Paulo (`gru1`)**, a mesma região do banco.
 
 ### Ícones
 
