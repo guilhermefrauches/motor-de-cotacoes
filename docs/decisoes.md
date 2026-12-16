@@ -52,6 +52,15 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 9. **Item da configuração em uso não pode ser apagado.** O banco impede e a tela explica.
 10. **O seed grava direto no Postgres, em uma transação.** Se algo falhar, nada fica pela metade.
 
+### Voltar ao original
+
+- **`npm run seed -- --recarregar` desfaz tudo o que o admin de teste pode mexer:** a configuração e,
+  nos dois usuários de teste, nome, senha, papel, base, WhatsApp e acesso. Quem avalia recebe esse admin
+  e poderia, sem querer, trancar o outro login.
+- **Sem `--recarregar`, nada é desfeito.** O seed comum nunca troca a senha de quem já existe.
+- **Recusa se uma base criada depois tiver negociações ou outros usuários.** A configuração fica como
+  estava, mas os dois acessos de teste voltam mesmo assim.
+
 ### Faixas de preço
 
 - **O banco impede faixas sobrepostas** na mesma tabela e categoria, com uma restrição de exclusão

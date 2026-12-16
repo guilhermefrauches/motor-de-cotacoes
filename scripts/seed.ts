@@ -1,15 +1,16 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { carregarAmbiente, executar, exigir } from "./lib/ambiente";
-import { comBanco, type Banco } from "./lib/banco";
+import { comBanco } from "./lib/banco";
 import { lerDados, paraLinhas } from "./lib/dados";
 import { ConfiguracaoJaCarregada, semear } from "./lib/semear";
+import { prepararUsuarios, restaurarPerfis, type UsuarioDeTeste } from "./lib/usuarios";
 
 const BASE_DO_VENDEDOR = "ligados-internos";
 
 executar(async () => {
   carregarAmbiente();
   // Confere o ambiente inteiro antes de gravar qualquer coisa.
-  const usuarios = [
+  const usuarios: UsuarioDeTeste[] = [
     {
       email: exigir("SEED_ADMIN_EMAIL"),
       senha: exigir("SEED_ADMIN_SENHA"),
@@ -35,50 +36,23 @@ executar(async () => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  const recarregar = process.argv.includes("--recarregar");
+  const linhas = paraLinhas(lerDados());
   await comBanco(async (banco) => {
+    const preparar = () =>
+      prepararUsuarios(supabase.auth.admin, banco, usuarios, { restaurar: recarregar });
+    // Antes da configuração: se a recarga for recusada, os logins de teste já voltaram.
+    if (recarregar) {
+      await restaurarPerfis(banco, usuarios, linhas.bases);
+      await preparar();
+    }
     try {
-      const contagens = await semear(banco, paraLinhas(lerDados()), {
-        recarregar: process.argv.includes("--recarregar"),
-      });
-      console.table(contagens);
+      console.table(await semear(banco, linhas, { recarregar }));
     } catch (erro) {
       // Segue para os usuários: uma execução anterior pode ter parado antes deles.
       if (!(erro instanceof ConfiguracaoJaCarregada)) throw erro;
       console.log(erro.message);
     }
-
-    for (const { email, senha, perfil } of usuarios) {
-      const id = await garantirUsuario(supabase, banco, email, senha);
-      await banco.query(
-        `insert into public.perfis (id, nome, papel, base_id, whatsapp)
-         values ($1, $2, $3, $4, $5)
-         on conflict (id) do update
-           set whatsapp = coalesce(excluded.whatsapp, perfis.whatsapp)`,
-        [id, perfil.nome, perfil.papel, perfil.base_id, perfil.whatsapp],
-      );
-      console.log(`Usuário de teste pronto: ${perfil.papel}`);
-    }
+    if (!recarregar) await preparar();
   });
 });
-
-/** Cria o usuário já confirmado. Se o e-mail já existir, mantém a conta e a senha atuais. */
-async function garantirUsuario(
-  supabase: SupabaseClient,
-  banco: Banco,
-  email: string,
-  senha: string,
-): Promise<string> {
-  const { rows } = await banco.query<{ id: string }>(
-    "select id from auth.users where lower(email) = lower($1)",
-    [email],
-  );
-  if (rows.length > 0) return rows[0].id;
-
-  const { data, error } = await supabase.auth.admin.createUser({
-    email,
-    password: senha,
-    email_confirm: true,
-  });
-  if (error) throw new Error(`Falha ao criar usuário de teste: ${error.message}`);
-  return data.user.id;
-}
