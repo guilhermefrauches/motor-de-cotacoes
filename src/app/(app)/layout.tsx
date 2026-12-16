@@ -12,7 +12,7 @@ export default function LayoutDoApp({ children }: { children: React.ReactNode })
     <div className="flex flex-1 flex-col md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <header className="flex items-center justify-between gap-4 bg-noite px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-8 md:p-5 print:hidden">
         <Link
-          href="/negociacoes"
+          href="/"
           className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-farol"
         >
           <Logo className="text-xl text-white md:text-2xl" />

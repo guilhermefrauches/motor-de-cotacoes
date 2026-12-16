@@ -16,11 +16,13 @@ const POR_VEZ = 20;
 export function Quadro({
   negociacoes,
   comVendedor,
+  etapaInicial,
 }: {
   negociacoes: NegociacaoNoFunil[];
   comVendedor: boolean;
+  etapaInicial: Etapa;
 }) {
-  const [ativa, setAtiva] = useState<Etapa>("novo_lead");
+  const [ativa, setAtiva] = useState(etapaInicial);
   const [aviso, setAviso] = useState("");
   const refAviso = useRef<HTMLParagraphElement>(null);
 

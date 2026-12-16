@@ -6,6 +6,7 @@ import {
   FilePlus2,
   FileText,
   Handshake,
+  House,
   type LucideIcon,
   Settings,
 } from "lucide-react";
@@ -28,10 +29,11 @@ interface Item {
 
 /** Só entra aqui o que já funciona. */
 const ITENS: Item[] = [
+  { href: "/", nome: "Início", Icone: House },
   { href: "/negociacoes/nova", nome: "Nova negociação", curto: "Nova", Icone: FilePlus2 },
   { href: "/funil", nome: "Funil", Icone: ChartNoAxesColumn },
   { href: "/negociacoes", nome: "Negociações", Icone: Handshake, secundario: true },
-  { href: "/cotacoes", nome: "Cotações", Icone: FileText },
+  { href: "/cotacoes", nome: "Cotações", Icone: FileText, secundario: true },
   {
     href: "/configuracao",
     nome: "Configuração",

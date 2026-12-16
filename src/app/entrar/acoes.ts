@@ -46,7 +46,7 @@ export async function entrar(_: EstadoEntrar, formulario: FormData): Promise<Est
     };
   }
 
-  redirect("/negociacoes");
+  redirect("/");
 }
 
 export async function sair(): Promise<void> {

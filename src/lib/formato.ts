@@ -58,6 +58,22 @@ export function hojeEmSaoPaulo(agora: Date = new Date()): string {
   }).format(agora);
 }
 
+/** O instante em que o dia começa no Brasil, que não tem mais horário de verão. */
+export function inicioDoDiaEmSaoPaulo(dia: string): string {
+  return new Date(`${dia}T00:00:00-03:00`).toISOString();
+}
+
+/** "Quarta-feira, 16 de dezembro" */
+export function formatarDiaPorExtenso(instante: Date): string {
+  const texto = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(instante);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 /** Só os dígitos, com DDD e sem o 55 do Brasil. */
 export function limparCelular(texto: string): string {
   const digitos = texto.replace(/\D/g, "");

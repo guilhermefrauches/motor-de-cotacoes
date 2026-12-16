@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conferirMovimento, lerFiltros } from "@/lib/funil";
+import { conferirMovimento, lerEtapa, lerFiltros } from "@/lib/funil";
 
 describe("mover de etapa", () => {
   it("fora de Perdida, o motivo é sempre apagado", () => {
@@ -47,4 +47,11 @@ it("filtros do endereço: o que não serve é ignorado", () => {
     periodo: "",
     vendedor: "",
   });
+});
+
+it("etapa do endereço: a desconhecida abre em Novo lead", () => {
+  expect(lerEtapa("venda")).toBe("venda");
+  for (const valor of [undefined, "toString", "", ["venda"]]) {
+    expect(lerEtapa(valor)).toBe("novo_lead");
+  }
 });

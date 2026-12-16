@@ -36,6 +36,11 @@ export interface FiltrosDoFunil {
   vendedor: string;
 }
 
+/** Vem dos números do Início. No celular, o funil abre direto nessa etapa. */
+export function lerEtapa(valor: unknown): Etapa {
+  return typeof valor === "string" && Object.hasOwn(ETAPAS, valor) ? (valor as Etapa) : "novo_lead";
+}
+
 /** O endereço pode vir com qualquer coisa: o que não servir é ignorado. */
 export function lerFiltros(busca: Record<string, string | string[] | undefined>): FiltrosDoFunil {
   const texto = (nome: string) => {

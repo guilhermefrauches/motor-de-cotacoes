@@ -36,6 +36,6 @@ export default function Pagina() {
 /** Quem já está com a sessão aberta não precisa ver o login. */
 async function PularSeJaEntrou() {
   const usuario = await lerUsuario();
-  if (usuario?.ativo) redirect("/negociacoes");
+  if (usuario?.ativo) redirect("/");
   return null;
 }

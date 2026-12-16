@@ -5,10 +5,12 @@ import {
   formatarCelular,
   formatarData,
   formatarDataHora,
+  formatarDiaPorExtenso,
   formatarDinheiro,
   formatarPlaca,
   formatarValor,
   hojeEmSaoPaulo,
+  inicioDoDiaEmSaoPaulo,
   lerDinheiro,
   limparCelular,
 } from "@/lib/formato";
@@ -38,6 +40,15 @@ describe("dinheiro", () => {
 });
 
 describe("datas", () => {
+  it("o dia começa à meia-noite de Brasília, e não à de Londres", () => {
+    expect(inicioDoDiaEmSaoPaulo("2026-12-16")).toBe("2026-12-16T03:00:00.000Z");
+    // 23h30 no Brasil já é dia 17 em UTC.
+    const noite = new Date("2026-12-17T02:30:00Z");
+    expect(inicioDoDiaEmSaoPaulo(hojeEmSaoPaulo(noite)) <= noite.toISOString()).toBe(true);
+    expect(formatarDiaPorExtenso(noite)).toBe("Quarta-feira, 16 de dezembro");
+  });
+
+
   it("não muda o dia por causa do fuso", () => {
     expect(formatarData("2026-12-22")).toBe("22/12/2026");
     expect(hojeEmSaoPaulo(new Date("2026-12-16T01:30:00Z"))).toBe("2026-12-15");

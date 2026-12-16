@@ -155,6 +155,16 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Botão só com ícone leva `aria-label`**; ícone decorativo leva `aria-hidden`.
 - **Com moderação:** menu, botões de ação, status e serviços da proposta.
 
+## Início
+
+- **É a primeira tela depois do login**, com o que o dia pede: criar negociação, ver o que está aberto e
+  o que já saiu hoje. O vendedor vê os números dele; o admin, os de todos.
+- **"Hoje" é o dia de Brasília.** O servidor roda em outro fuso e viraria o dia às 21h.
+- **Vendas aparecem no total, não no dia.** O sistema não guarda quando a negociação virou venda, e
+  usar a data da última mudança daria um número errado.
+- **Cada número abre a lista dele.** No celular, o funil já abre na etapa tocada.
+- **No celular, a barra tem Início, Nova, Funil e Mais.** Negociações e Cotações ficam em "Mais".
+
 ## Funil
 
 - **Mover é um botão, não arrastar.** Funciona igual no celular, no computador e pelo teclado.

@@ -5,7 +5,7 @@ import { Filtros } from "@/components/funil/filtros";
 import { Quadro } from "@/components/funil/quadro";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { lerFiltros } from "@/lib/funil";
+import { lerEtapa, lerFiltros } from "@/lib/funil";
 import { listarFunil, listarVendedores } from "@/lib/negociacoes-do-funil";
 import { exigirUsuario } from "@/lib/sessao";
 
@@ -37,6 +37,7 @@ async function Conteudo({
     listarFunil(filtros),
     admin ? listarVendedores() : undefined,
   ]);
+  const etapaInicial = lerEtapa(busca.etapa);
   const filtrando = !!(filtros.busca || filtros.periodo || filtros.vendedor);
 
   return (
@@ -59,7 +60,12 @@ async function Conteudo({
           )}
         </div>
       ) : (
-        <Quadro negociacoes={negociacoes} comVendedor={admin} />
+        <Quadro
+          key={etapaInicial}
+          negociacoes={negociacoes}
+          comVendedor={admin}
+          etapaInicial={etapaInicial}
+        />
       )}
       {cortado && (
         <p className="mt-3 text-sm text-muted-foreground">

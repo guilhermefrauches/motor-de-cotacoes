@@ -16,6 +16,9 @@ export const ETAPAS: Record<Etapa, string> = {
   perdida: "Perdida",
 };
 
+/** As que ainda podem virar venda. */
+export const ETAPAS_ABERTAS: Etapa[] = ["novo_lead", "cotacao", "em_negociacao"];
+
 export type MotivoDaPerda =
   "preco" | "concorrente" | "sem_resposta" | "desistiu" | "sem_cobertura" | "outro";
 
