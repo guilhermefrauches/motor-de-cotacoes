@@ -36,3 +36,36 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
   fiquem diferentes quando o administrador editar uma faixa.
 - **Valor em um intervalo sem faixa**, abaixo do teto, sai como fora da tabela com motivo
   `sem_faixa`. Hoje não existe nenhum intervalo assim.
+
+## Banco, seed e acesso
+
+1. **O admin vê e edita as negociações de todos.** O vendedor só alcança as dele.
+2. **O cliente fica dentro da negociação**, sem cadastro separado, porque o fluxo não pede um.
+3. **Uma negociação pode ter várias cotações.** Como a cotação não muda, refazer gera outra.
+4. **O número da cotação pode pular.** Uma gravação que falha pode consumir um número. O teste de
+   acesso (`npm run rls`) também consome alguns, porque grava cotações e desfaz.
+5. **Proposta vencida continua abrindo**, com aviso de vencida e o botão do WhatsApp.
+6. **Veículo fora da tabela é gravado sem link público.** O motivo aparece só para o vendedor.
+7. **É preciso escolher um plano para gerar a cotação.** A proposta mostra todos os planos lado a lado
+   e destaca o escolhido.
+8. **O vendedor cota sempre pela base do perfil.** O admin escolhe a base.
+9. **Item da configuração em uso não pode ser apagado.** O banco impede e a tela explica.
+10. **O seed grava direto no Postgres, em uma transação.** Se algo falhar, nada fica pela metade.
+
+### Faixas de preço
+
+- **O banco impede faixas sobrepostas** na mesma tabela e categoria, com uma restrição de exclusão
+  (`btree_gist`).
+- **Consequência para a tela de edição:** a tabela de preços deve ser salva inteira, em uma transação.
+  Ao mover o limite entre duas faixas, salvar uma de cada vez criaria uma sobreposição passageira e o
+  banco recusaria.
+
+### Cotação e acesso
+
+- **Só o servidor grava cotações**, pela função `gravar_cotacao`. O navegador não tem permissão de
+  escrita, senão um vendedor poderia gravar uma cotação com preço inventado.
+- **A cotação não muda nem com a chave de serviço.** Um trigger recusa alterar, apagar e truncar.
+- **Quem vê a negociação vê as cotações dela**, inclusive as feitas pelo admin em nome do vendedor.
+- **Usuário desativado perde o acesso na hora**, mesmo com a sessão aberta.
+- **O teste de acesso roda em uma transação desfeita no final.** Uma cotação de teste gravada de
+  verdade nunca mais poderia ser apagada.
