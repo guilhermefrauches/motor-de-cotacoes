@@ -200,3 +200,18 @@ Pontos em que o playbook deixa margem de interpretação e o que foi decidido em
 - **Plano novo só aparece na cotação depois de ter preço em uma tabela.** A lista e a tela avisam.
 - **Nos cadastros fora das tabelas de preço, vale a última gravação.** O aviso de que outra pessoa salvou
   antes existe só nas tabelas, onde o erro custaria mais.
+
+### Usuários
+
+- **O sistema gera a senha e mostra uma vez**, ao criar e ao trocar. Não há envio de e-mail configurado,
+  então o admin repassa.
+- **A chave secreta só cria a conta, troca a senha e lê os e-mails.** Nome, perfil e base são gravados
+  com a sessão do admin, sob RLS. Se essa parte falhar, o login criado é desfeito.
+- **Usuário não se exclui, se desativa.** O acesso cai na hora e o histórico continua com o nome.
+- **Trocar a senha não derruba na hora quem já está dentro:** o acesso aberto dura até uma hora. Para
+  cortar já, desativa-se o usuário.
+- **Ninguém tira o próprio acesso nem troca a própria senha por esta tela.** Trocar a própria encerra a
+  sessão, e a senha nova poderia se perder. Outro admin faz isso.
+- **O e-mail não muda depois de criado.** Se saiu errado, desativa-se e cria-se outro.
+- **Mudar a base de um vendedor vale para as novas negociações.** As que existem ficam na base em que
+  nasceram.

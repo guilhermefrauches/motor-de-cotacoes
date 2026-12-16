@@ -7,12 +7,13 @@ import { useAvisoAoSair } from "@/components/formulario/use-aviso-ao-sair";
 import type { Erros } from "@/lib/configuracao/regras";
 
 /**
- * Dados do formulário, envio e erros. Quando a ação dá certo, ela mesma leva para a lista, então
- * aqui só volta resposta com erro.
+ * Dados do formulário, envio e erros. Quando dá certo, quase toda ação leva para a lista, então
+ * só volta resposta com erro.
  */
 export function useSalvar<T>(
   inicial: T,
-  acao: (dados: T) => Promise<RespostaDaConfiguracao>,
+  /** null: deu certo e a tela continua aberta. */
+  acao: (dados: T) => Promise<RespostaDaConfiguracao | null>,
 ) {
   const [dados, setDados] = useState(inicial);
   const [mudou, setMudou] = useState(false);
@@ -37,7 +38,9 @@ export function useSalvar<T>(
       setResposta(null);
       iniciar(async () => {
         try {
-          setResposta(await acao(dados));
+          const falha = await acao(dados);
+          setResposta(falha);
+          if (!falha) setMudou(false);
         } catch (erro) {
           // O redirecionamento para a lista também chega aqui.
           unstable_rethrow(erro);

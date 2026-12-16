@@ -6,6 +6,7 @@ import {
   MapPinned,
   ShieldCheck,
   Table2,
+  UsersRound,
 } from "lucide-react";
 
 /** Só entra aqui o que já funciona. */
@@ -45,5 +46,11 @@ export const SECOES: { href: string; nome: string; descricao: string; Icone: Luc
     nome: "Tabelas de preço",
     descricao: "Vigência, mensalidades, adesão e participação",
     Icone: Table2,
+  },
+  {
+    href: "/configuracao/usuarios",
+    nome: "Usuários",
+    descricao: "Quem entra, com que perfil e em que base",
+    Icone: UsersRound,
   },
 ];

@@ -21,6 +21,7 @@ export function PaginaDaLista({
   titulo,
   href,
   novo,
+  salvo = "Salvo. Já vale na próxima cotação.",
   busca,
   children,
 }: {
@@ -28,6 +29,8 @@ export function PaginaDaLista({
   href: string;
   /** Texto do botão de criar. */
   novo: string;
+  /** Aviso depois de salvar. */
+  salvo?: string;
   busca: Busca;
   children: React.ReactNode;
 }) {
@@ -43,7 +46,7 @@ export function PaginaDaLista({
       </Cabecalho>
       <Suspense>
         {busca.then(({ feito }) => (
-          <Feito feito={feito} />
+          <Feito feito={feito} salvo={salvo} />
         ))}
       </Suspense>
       <Suspense fallback={<Skeleton className="mt-6 h-64 rounded-xl" />}>{children}</Suspense>
@@ -51,12 +54,12 @@ export function PaginaDaLista({
   );
 }
 
-function Feito({ feito }: { feito?: string | string[] }) {
+function Feito({ feito, salvo }: { feito?: string | string[]; salvo: string }) {
   if (feito !== "salvo" && feito !== "excluido") return null;
   return (
     <p role="status" className="mt-4 flex items-center gap-2 font-semibold text-sucesso">
       <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
-      {feito === "salvo" ? "Salvo. Já vale na próxima cotação." : "Excluído."}
+      {feito === "salvo" ? salvo : "Excluído."}
     </p>
   );
 }

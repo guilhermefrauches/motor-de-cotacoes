@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { limparCelular } from "@/lib/formato";
 import type { TipoVeiculo } from "@/lib/motor";
 
 /** O que cada formulário da Configuração envia, conferido no servidor com mensagens para a tela. */
@@ -129,3 +130,39 @@ export const esquemaPlano = z.object({
     )
     .refine((l) => semRepetir(l, (r) => r.regional_id), "Há uma regional repetida"),
 });
+
+export const PAPEIS = { vendedor: "Vendedor", admin: "Administrador" };
+
+const camposDoUsuario = z.object({
+  nome,
+  papel: z.enum(["admin", "vendedor"], "Escolha o perfil"),
+  base_id: z
+    .string()
+    .max(200)
+    .transform((v) => v || null),
+  whatsapp: z
+    .string()
+    .transform(limparCelular)
+    .refine((d) => d === "" || /^[1-9][1-9]\d{8,9}$/.test(d), "Escreva o número com DDD")
+    .transform((v) => v || null),
+});
+// O vendedor cota sempre pela base do perfil.
+const vendedorTemBase = (u: { papel: string; base_id: string | null }) =>
+  u.papel === "admin" || u.base_id !== null;
+const FALTA_BASE = { path: ["base_id"], error: "Todo vendedor precisa de uma base" };
+
+export const esquemaUsuario = camposDoUsuario
+  .extend({ ativo: z.boolean() })
+  .refine(vendedorTemBase, FALTA_BASE);
+export const esquemaUsuarioNovo = camposDoUsuario
+  .extend({
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(200, "Use no máximo 200 letras")
+      .pipe(z.email("Escreva um e-mail válido")),
+  })
+  .refine(vendedorTemBase, FALTA_BASE);
+export type DadosDoUsuario = z.input<typeof esquemaUsuario>;
+export type DadosDoUsuarioNovo = z.input<typeof esquemaUsuarioNovo>;
